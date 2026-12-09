@@ -1,36 +1,490 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Function query_directory\\(\\) return type has no value type specified in iterable type array\\.$#"
+			message: '#^Parameter \#2 \$data of method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:post\(\) expects array\<int\<0, max\>\|string, mixed\>\|object\|null, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/DarajaClient.php
+
+		-
+			message: '#^Cannot access offset ''consumer'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Core/ValidateDriver.php
+
+		-
+			message: '#^Cannot access offset ''payment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Core/ValidateDriver.php
+
+		-
+			message: '#^Parameter \#1 \$driver of method Atendwa\\MpesaArtisan\\Core\\ValidateDriver\:\:validateSegment\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 5
+			path: src/Core/ValidateDriver.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Atendwa\\MpesaArtisan\\Core\\ValidateDriver\:\:verifyKey\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/ValidateDriver.php
+
+		-
+			message: '#^Function query_directory\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: src/Helpers/core.php
 
 		-
-			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaPayload\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			message: '#^Binary operation "\." between mixed and ''_access_token'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Helpers/mpesa.php
+
+		-
+			message: '#^Cannot access offset ''business'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Helpers/mpesa.php
+
+		-
+			message: '#^Cannot access offset ''payment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Helpers/mpesa.php
+
+		-
+			message: '#^Function default_short_code\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Helpers/mpesa.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Http\\Middleware\\AllowWhitelistedMpesaIps\:\:handle\(\) should return Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Middleware/AllowWhitelistedMpesaIps.php
+
+		-
+			message: '#^Cannot access offset ''stkCallback'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Http/Requests/MpesaCallbackRequest.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Requests/MpesaCallbackRequest.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_key_exists expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Requests/MpesaCallbackRequest.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Models\\MpesaPayload\:\:casts\(\) should return array\<string, string\|Stringable\> but returns array\<int, string\>\.$#'
+			identifier: return.type
 			count: 1
 			path: src/Models/MpesaPayload.php
 
 		-
-			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaResponse\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			message: '#^Method Atendwa\\MpesaArtisan\\Models\\MpesaResponse\:\:casts\(\) should return array\<string, string\|Stringable\> but returns array\<int, string\>\.$#'
+			identifier: return.type
 			count: 1
 			path: src/Models/MpesaResponse.php
 
 		-
-			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaTransaction\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			message: '#^Method Atendwa\\MpesaArtisan\\Models\\MpesaTransaction\:\:casts\(\) should return array\<string, string\|Stringable\> but returns array\<int, string\>\.$#'
+			identifier: return.type
 			count: 1
 			path: src/Models/MpesaTransaction.php
 
 		-
-			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Services\\\\AccessToken\\:\\:fetchTokenFromCache\\(\\) should return string but returns mixed\\.$#"
+			message: '''
+				#^Access to constant on deprecated class Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken\:
+				Use PreventRequestForgery instead\.$#
+			'''
+			identifier: classConstant.deprecatedClass
 			count: 1
-			path: src/Services/AccessToken.php
+			path: src/MpesaArtisanServiceProvider.php
 
 		-
-			message: "#^Access to an undefined property Atendwa\\\\MpesaArtisan\\\\Services\\\\Todo\\\\BillManager\\:\\:\\$required\\.$#"
+			message: '#^Parameter \#1 \$uri of static method Illuminate\\Routing\\Router\:\:post\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/MpesaArtisanServiceProvider.php
+
+		-
+			message: '#^Parameter \#2 \$action of static method Illuminate\\Routing\\Router\:\:post\(\) expects array\|\(callable\(\)\: mixed\)\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/MpesaArtisanServiceProvider.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Pipes\\RemoveCountryCode\:\:handle\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Pipes/RemoveCountryCode.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Pipes\\RemoveLeadingZero\:\:handle\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Pipes/RemoveLeadingZero.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Pipes\\RemovePlus\:\:handle\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Pipes/RemovePlus.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Pipes\\ValidatePhoneNumber\:\:handle\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Pipes/ValidatePhoneNumber.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/AccountBalance.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/AccountBalance.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/AccountBalance.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/AccountBalance.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/B2BExpressCheckOut.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/B2BExpressCheckOut.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/B2BExpressCheckOut.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/B2C.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/B2C.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/B2C.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/B2C.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/BusinessBuyGoods.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/BusinessBuyGoods.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/BusinessBuyGoods.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/BusinessBuyGoods.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/BusinessPayBill.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/BusinessPayBill.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/BusinessPayBill.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/BusinessPayBill.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/DynamicQR.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/DynamicQR.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/RegisterC2BUrls.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/RegisterC2BUrls.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/Reversal.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/Reversal.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/Reversal.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/Reversal.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/STK.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/STK.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/STK.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/STKQuery.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/STKQuery.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/TaxRemittance.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/TaxRemittance.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/TaxRemittance.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/TaxRemittance.php
+
+		-
+			message: '#^Access to an undefined property Atendwa\\MpesaArtisan\\Services\\Todo\\BillManager\:\:\$required\.$#'
+			identifier: property.notFound
 			count: 1
 			path: src/Services/Todo/BillManager.php
 
 		-
-			message: "#^Call to an undefined method Pest\\\\PendingCalls\\\\TestCall\\:\\:expect\\(\\)\\.$#"
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
 			count: 1
-			path: tests/ArchTest.php
+			path: src/Services/Todo/BillManager.php
+
+		-
+			message: '#^Parameter \#1 \$keys of method Atendwa\\MpesaArtisan\\Services\\Todo\\BillManager\:\:validatePayload\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/Todo/BillManager.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/Todo/BillManager.php
+
+		-
+			message: '#^Cannot access offset ''default'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/TransactionStatus.php
+
+		-
+			message: '#^Cannot access offset ''default_timeout_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Services/TransactionStatus.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,mixed\>\:\:get\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/TransactionStatus.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Str\:\:snake\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/TransactionStatus.php
+
+		-
+			message: '#^Cannot access offset ''consumer'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Cannot access offset ''key'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Cannot access offset ''payment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Cannot access offset ''secret'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Support\\API\\Credentials\:\:fetchKey\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Support\\API\\Credentials\:\:fetchSecret\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Support/API/Credentials.php
+
+		-
+			message: '#^Binary operation "\." between string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Support/API/Password.php
+
+		-
+			message: '#^Cannot access offset ''business'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Support/API/Password.php
+
+		-
+			message: '#^Cannot access offset ''payment'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Support/API/Password.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Support\\API\\Password\:\:fetchShortcode\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Support/API/Password.php
+
+		-
+			message: '#^Method Atendwa\\MpesaArtisan\\Support\\API\\SecurityCredential\:\:fetchSecurityCredential\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Support/API/SecurityCredential.php
+
+		-
+			message: '#^Parameter \#1 \$string of function base64_encode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Support/API/SecurityCredential.php
+
+		-
+			message: '#^Binary operation "\." between ''254'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/Support/SanitisePhoneNumber.php
