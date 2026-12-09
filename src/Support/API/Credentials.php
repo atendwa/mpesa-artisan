@@ -22,7 +22,10 @@ class Credentials
     {
         validate_driver($this->driver);
 
-        return [$this->fetchKey(), $this->fetchSecret()];
+        return [
+            $this->fetchKey(),
+            $this->fetchSecret(),
+        ];
     }
 
     /**

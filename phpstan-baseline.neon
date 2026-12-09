@@ -1,0 +1,36 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Function query_directory\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Helpers/core.php
+
+		-
+			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaPayload\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			count: 1
+			path: src/Models/MpesaPayload.php
+
+		-
+			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaResponse\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			count: 1
+			path: src/Models/MpesaResponse.php
+
+		-
+			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Models\\\\MpesaTransaction\\:\\:casts\\(\\) should return array\\<string, string\\> but returns array\\<int, string\\>\\.$#"
+			count: 1
+			path: src/Models/MpesaTransaction.php
+
+		-
+			message: "#^Method Atendwa\\\\MpesaArtisan\\\\Services\\\\AccessToken\\:\\:fetchTokenFromCache\\(\\) should return string but returns mixed\\.$#"
+			count: 1
+			path: src/Services/AccessToken.php
+
+		-
+			message: "#^Access to an undefined property Atendwa\\\\MpesaArtisan\\\\Services\\\\Todo\\\\BillManager\\:\\:\\$required\\.$#"
+			count: 1
+			path: src/Services/Todo/BillManager.php
+
+		-
+			message: "#^Call to an undefined method Pest\\\\PendingCalls\\\\TestCall\\:\\:expect\\(\\)\\.$#"
+			count: 1
+			path: tests/ArchTest.php

@@ -7,6 +7,7 @@ namespace Atendwa\MpesaArtisan\Support\API;
 use Atendwa\MpesaArtisan\Concerns\Core\Driver;
 use Exception;
 use Illuminate\Support\Facades\File;
+use RuntimeException;
 use Throwable;
 
 class SecurityCredential
@@ -41,6 +42,8 @@ class SecurityCredential
 
     /**
      * @return string The fetched certificate
+     *
+     * @throws RuntimeException
      */
     private function fetchCertificate(): string
     {

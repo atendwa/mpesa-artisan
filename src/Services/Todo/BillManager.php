@@ -15,11 +15,7 @@ class BillManager
         return force_string(config(''));
     }
 
-    protected function preload(): void
-    {
-    }
+    protected function preload(): void {}
 
-    protected function fillPayload(): void
-    {
-    }
+    protected function fillPayload(): void {}
 }

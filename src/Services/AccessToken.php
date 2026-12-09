@@ -9,6 +9,7 @@ use Atendwa\MpesaArtisan\Support\API\Credentials;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Throwable;
 
 class AccessToken
@@ -40,7 +41,7 @@ class AccessToken
      */
     private function fetchToken(): string
     {
-        $credentials = (new Credentials())->driver($this->driverKey)
+        $credentials = (new Credentials)->driver($this->driverKey)
             ->useConsumerKeyPair($this->useConsumerKeyPair);
 
         [$key, $secret] = $credentials->generate();
@@ -56,6 +57,8 @@ class AccessToken
      * Fetches the access token from cache.
      *
      * @return string The fetched access token.
+     *
+     * @throws RuntimeException
      */
     private function fetchTokenFromCache(): string
     {

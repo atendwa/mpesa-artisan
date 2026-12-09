@@ -7,6 +7,7 @@ namespace Atendwa\MpesaArtisan\Concerns\Core;
 use Atendwa\MpesaArtisan\Core\DarajaClient;
 use Atendwa\MpesaArtisan\Support\API\Password;
 use Atendwa\MpesaArtisan\Support\API\SecurityCredential;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -35,7 +36,7 @@ trait API
      */
     public function post(): Collection
     {
-        $this->darajaClient = new DarajaClient();
+        $this->darajaClient = new DarajaClient;
         $this->payload = collect();
         $this->loadDriver();
 
@@ -59,12 +60,15 @@ trait API
      */
     protected function password(): void
     {
-        $password = (new Password())->driver($this->driverKey)
+        $password = (new Password)->driver($this->driverKey)
             ->useConsumerKeyPair($this->useConsumerKeyPair);
 
         $this->payload->push(['Password' => $password->generate()]);
     }
 
+    /**
+     * @throws InvalidFormatException
+     */
     protected function timestamp(): void
     {
         $this->payload->push(['Timestamp' => fetch_timestamp()]);
@@ -94,7 +98,7 @@ trait API
      */
     protected function securityCredential(): void
     {
-        $credential = (new SecurityCredential())->driver($this->driverKey);
+        $credential = (new SecurityCredential)->driver($this->driverKey);
         $this->payload->push(['SecurityCredential' => $credential->generate()]);
     }
 

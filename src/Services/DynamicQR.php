@@ -95,7 +95,5 @@ class DynamicQR
         $this->payload->push(['Size' => $this->size]);
     }
 
-    protected function preload(): void
-    {
-    }
+    protected function preload(): void {}
 }

@@ -1,9 +1,14 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     paths:
         - src/
+        - tests
 
     # Level 9 is the highest level
-    level: 9
+    level: max
+    reportUnmatchedIgnoredErrors: false
 
     ignoreErrors:
         - '#Function .*\(.*\) has parameter \$.* with generic class .* but does not specify its types: .*#'
