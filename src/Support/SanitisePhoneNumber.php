@@ -9,6 +9,7 @@ use Atendwa\MpesaArtisan\Pipes\RemoveLeadingZero;
 use Atendwa\MpesaArtisan\Pipes\RemovePlus;
 use Atendwa\MpesaArtisan\Pipes\ValidatePhoneNumber;
 use Illuminate\Support\Facades\Pipeline;
+use RuntimeException;
 
 class SanitisePhoneNumber
 {
@@ -18,6 +19,8 @@ class SanitisePhoneNumber
      * @param  string  $phoneNumber  The phone number to sanitise
      *
      * @return string The sanitised phone number
+     *
+     * @throws RuntimeException
      */
     public function index(string $phoneNumber): string
     {

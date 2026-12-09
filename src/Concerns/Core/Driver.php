@@ -7,6 +7,7 @@ namespace Atendwa\MpesaArtisan\Concerns\Core;
 use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use RuntimeException;
 use Throwable;
 
 trait Driver
@@ -39,6 +40,8 @@ trait Driver
      * Set the flag to use the consumer or payment key pair.
      *
      * @param  bool  $value  The value to set for using the consumer key pair
+     *
+     * @throws RuntimeException
      */
     public function useConsumerKeyPair(bool $value): self
     {

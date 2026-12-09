@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Atendwa\MpesaArtisan\Core\ValidateDriver;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -110,6 +111,8 @@ if (! function_exists('reduce_character')) {
 if (! function_exists('fetch_timestamp')) {
     /**
      * @return string The current timestamp.
+     *
+     * @throws InvalidFormatException
      */
     function fetch_timestamp(): string
     {

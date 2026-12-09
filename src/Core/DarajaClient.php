@@ -72,7 +72,7 @@ class DarajaClient
      */
     private function fetchToken(): string
     {
-        return (new AccessToken())->driver($this->driverKey)
+        return (new AccessToken)->driver($this->driverKey)
             ->useConsumerKeyPair($this->useConsumerKeyPair)
             ->generate();
     }
