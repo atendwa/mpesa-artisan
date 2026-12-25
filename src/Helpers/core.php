@@ -116,6 +116,6 @@ if (! function_exists('fetch_timestamp')) {
      */
     function fetch_timestamp(): string
     {
-        return Carbon::rawParse('now')->format('YmdHms');
+        return Carbon::rawParse('now')->format('YmdHis');
     }
 }

@@ -10,6 +10,11 @@ class BusinessBuyGoods
 {
     use CommonBusinessAPI;
 
+    protected function commandId(): string
+    {
+        return 'BusinessBuyGoods';
+    }
+
     protected function endpoint(): string
     {
         return force_string(config('mpesa.endpoints.business_buy_goods'));

@@ -28,12 +28,17 @@ trait CommonBusinessAPI
         $this->defaultInitiator();
     }
 
+    protected function commandId(): string
+    {
+        return 'BusinessPayBill';
+    }
+
     protected function fillPayload(): void
     {
         $this->payload->push(['AccountReference' => $this->reference]);
         $this->payload->push(['QueueTimeOutURL' => $this->timeoutUrl]);
         $this->payload->push(['ResultURL' => $this->callbackUrl]);
-        $this->payload->push(['CommandID' => 'BusinessPayBill']);
+        $this->payload->push(['CommandID' => $this->commandId()]);
         $this->payload->push(['RecieverIdentifierType' => '4']);
         $this->payload->push(['Initiator' => $this->initiator]);
         $this->payload->push(['Requester' => $this->requester]);

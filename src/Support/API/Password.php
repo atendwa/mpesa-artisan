@@ -14,14 +14,14 @@ class Password
     /**
      * @throws Throwable
      */
-    public function generate(): string
+    public function generate(?string $timestamp = null): string
     {
         validate_driver($this->driver);
 
         $shortcode = $this->fetchShortcode();
         $key = $this->driver['passkey'];
 
-        return base64_encode($shortcode . $key . fetch_timestamp());
+        return base64_encode($shortcode . $key . ($timestamp ?? fetch_timestamp()));
     }
 
     /**

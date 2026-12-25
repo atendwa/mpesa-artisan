@@ -269,9 +269,9 @@ https://developer.safaricom.co.ke/APIs/MpesaExpressSimulate
 $response = stk()
         ->driver('default') // Optional: Specify a custom driver
         ->useConsumerKeyPair(true) // Optional: Toggle key pairs, defaults to true for consumer key and secret
-        ->partyB('1234567') // Optional: Specify a shortcode, defaults to the business shortcode
-        ->buyGoods() // Optional: Choose between 'buyGoods' or 'payBill', defaults to 'buyGoods'
-        // ->payBill() // Optional: Choose between 'buyGoods' or 'payBill', defaults to 'buyGoods'
+        ->partyB('1234567') // Required: the paybill or till that receives the money
+        ->buyGoods() // Optional: Choose between 'buyGoods' or 'payBill', defaults to 'payBill'
+        // ->payBill() // Optional: Choose between 'buyGoods' or 'payBill', defaults to 'payBill'
         ->callbackUrl('https://tendwa.dev') // Required: Specify the callback URL
         ->phoneNumber('254712345678') // Required: Specify the customer's phone number
         ->amount(1) // Required: Specify the amount to be transacted

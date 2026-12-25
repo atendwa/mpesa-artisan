@@ -22,7 +22,7 @@ class B2BExpressCheckOut
     protected string $partnerName = '';
 
     protected array $required = [
-        'primaryShortCode', 'receiverShortCode', 'requestRefID',
+        'primaryShortCode', 'receiverShortCode', 'RequestRefID',
         'paymentRef', 'callbackUrl', 'partnerName', 'amount',
     ];
 
