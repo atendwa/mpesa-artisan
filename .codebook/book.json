@@ -1,7 +1,9 @@
 {
-  "title": "Mpesa Artisan documentation",
+  "title": "Mpesa Artisan",
   "slug": "mpesa-artisan",
   "mode": "documentation",
+  "type": "package",
+  "public": true,
   "summary": "How the package talks to M-Pesa, and what does not do what its name says.",
   "color": "teal",
   "source": ["src", "config", "database", "tests", "composer.json", "readme.md", "todo.md"],
