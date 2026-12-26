@@ -69,6 +69,7 @@ return [
     'cache' => [
         'enabled' => env('MPESA_CACHE_ENABLED', true),
         'prefix' => env('MPESA_CACHE_PREFIX', 'mpesa_artisan_cache'),
+        'ttl' => env('MPESA_CACHE_TTL', 3300),
     ],
 
     // List of IPs allowed to access the application

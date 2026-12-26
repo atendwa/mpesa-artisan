@@ -42,9 +42,9 @@ if (! function_exists('access_token_key')) {
     /**
      * Retrieve the key used to store the access token in the cache.
      */
-    function access_token_key(): string
+    function access_token_key(string $driver = 'default', bool $useConsumerKeyPair = true): string
     {
-        return config('mpesa.cache.prefix') . '_access_token';
+        return config('mpesa.cache.prefix') . '_access_token_' . $driver . '_' . ($useConsumerKeyPair ? 'consumer' : 'payment');
     }
 }
 

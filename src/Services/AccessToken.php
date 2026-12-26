@@ -62,8 +62,19 @@ class AccessToken
      */
     private function fetchTokenFromCache(): string
     {
-        $key = access_token_key();
+        $key = access_token_key($this->driverKey, $this->useConsumerKeyPair);
+        $cached = Cache::get($key);
 
-        return Cache::remember($key, 50, fn () => $this->fetchToken());
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        $token = $this->fetchToken();
+
+        if ($token !== '') {
+            Cache::put($key, $token, (int) config('mpesa.cache.ttl', 3300));
+        }
+
+        return $token;
     }
 }

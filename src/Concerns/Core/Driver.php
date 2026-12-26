@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Atendwa\MpesaArtisan\Concerns\Core;
 
 use Exception;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use RuntimeException;
 use Throwable;
@@ -46,7 +45,6 @@ trait Driver
     public function useConsumerKeyPair(bool $value): self
     {
         $this->useConsumerKeyPair = $value;
-        Cache::forget(access_token_key());
 
         return $this;
     }
