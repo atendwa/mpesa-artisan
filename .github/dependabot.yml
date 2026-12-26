@@ -6,7 +6,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 2
+      default-days: 1
     labels: [dependencies]
 
   - package-ecosystem: composer
@@ -15,5 +15,5 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 2
+      default-days: 1
     labels: [dependencies]
