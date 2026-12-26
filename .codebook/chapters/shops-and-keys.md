@@ -27,6 +27,17 @@ The pair decides the short code too. `useConsumerKeyPair(false)` changes both.
 > [!careful]
 > [B2C](src/Services/B2C.php#B2C.preload) sets the pair itself, after you. `b2c()->useConsumerKeyPair(true)` has no effect.
 
+## The token
+
+```codebook
+show: src/Services/AccessToken.php#AccessToken
+```
+
+Each driver and pair of keys has its own token in the cache, for `MPESA_CACHE_TTL` seconds. Safaricom's own limit is 3600, so stay under it.
+
+> [!careful]
+> After changing the keys of a driver, run `php artisan cache:clear`. Otherwise the token of the old keys is used for up to an hour.
+
 ## The initiator's password
 
 Paying out, reversing and looking up need the initiator. [SecurityCredential](src/Support/API/SecurityCredential.php#SecurityCredential.generate) encrypts its password with

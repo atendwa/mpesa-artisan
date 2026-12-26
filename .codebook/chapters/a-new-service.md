@@ -31,5 +31,4 @@ An application keeps its own copy of `config/mpesa.php`. A corrected address or 
 
 ## Where to start
 
-A safe first task: remove the space in the list of allowed addresses, and add a test that every entry is a valid address. Then the field name in
-`B2BExpressCheckOut`.
+A safe first task: let [RemoveCountryCode](src/Pipes/RemoveCountryCode.php#RemoveCountryCode) remove `254` only at the start of a number, with a test for `254712254678`.

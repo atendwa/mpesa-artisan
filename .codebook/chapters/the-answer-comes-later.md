@@ -36,16 +36,14 @@ show: src/MpesaArtisanServiceProvider.php#MpesaArtisanServiceProvider.boot
 focus: withoutMiddleware
 ```
 
-`Route::callback()` adds that check and should switch off the check of forms (CSRF).
+`Route::callback()` adds that check, and switches off the check of forms (CSRF), because Safaricom has no token to send.
 
-> [!careful]
-> On Laravel 13 it does **not** switch it off, because the class that Laravel uses has a new name. In a file with the middleware `web`, such as `routes/web.php`, every
-> callback is refused with 419. Until it is corrected, put the route in `routes/api.php`.
+The class of that check has a new name in Laravel 13, so both names are listed. Version 1.0.1 and older only know the old one: there, a callback in `routes/web.php` is refused with 419 on Laravel 13.
 
 ```quiz
-ask: On Laravel 13, `Route::callback()` is in `routes/web.php`. Customers pay, but the application never hears of it. Why?
-right: The CSRF check is still on, so Safaricom gets 419
+ask: You write the route with `Route::post()` in `routes/web.php`, not with `Route::callback()`. Customers pay, but the application never hears of it. Why?
+right: The check of forms is still on, so Safaricom gets 419
 wrong: Safaricom only calls addresses that start with `/api`
 wrong: The route accepts only GET requests
-why: The macro excludes `VerifyCsrfToken`, but the group `web` holds `PreventRequestForgery`.
+why: The group `web` asks for a form token. Only `Route::callback()` leaves that out, and it adds the check of addresses too.
 ```
