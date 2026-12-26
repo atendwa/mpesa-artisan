@@ -27,6 +27,11 @@ trait API
     protected string $endpoint;
 
     /**
+     * One moment for the whole request: Safaricom compares it with the one inside the password.
+     */
+    protected string $timestamp = '';
+
+    /**
      * Prepares necessary assets & sends a request to the endpoint.
      *
      * @return Collection containing the response data specified
@@ -63,7 +68,7 @@ trait API
         $password = (new Password)->driver($this->driverKey)
             ->useConsumerKeyPair($this->useConsumerKeyPair);
 
-        $this->payload->push(['Password' => $password->generate()]);
+        $this->payload->push(['Password' => $password->generate($this->timestamp ?: null)]);
     }
 
     /**
@@ -71,7 +76,8 @@ trait API
      */
     protected function timestamp(): void
     {
-        $this->payload->push(['Timestamp' => fetch_timestamp()]);
+        $this->timestamp = fetch_timestamp();
+        $this->payload->push(['Timestamp' => $this->timestamp]);
     }
 
     /**

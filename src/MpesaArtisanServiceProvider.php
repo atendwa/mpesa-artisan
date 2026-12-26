@@ -11,7 +11,6 @@ use Atendwa\MpesaArtisan\Http\Middleware\AllowWhitelistedMpesaIps;
 use Atendwa\MpesaArtisan\Support\ParseResponse;
 use Atendwa\MpesaArtisan\Support\SanitisePhoneNumber;
 use Illuminate\Foundation\AliasLoader;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -33,7 +32,11 @@ class MpesaArtisanServiceProvider extends ServiceProvider
 
         Route::macro('callback', fn ($uri, $action) => Route::post($uri, $action)
             ->middleware('mpesa-whitelist')
-            ->withoutMiddleware([VerifyCsrfToken::class]));
+            ->withoutMiddleware(array_filter(
+                // Laravel 13 renamed the check, and older versions do not have the new name.
+                ['Illuminate\Foundation\Http\Middleware\VerifyCsrfToken', 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery'],
+                class_exists(...)
+            )));
 
         match ($this->app->runningInConsole()) {
             true => $this->registerConsoleAssets(),
