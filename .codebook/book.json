@@ -4,12 +4,18 @@
   "mode": "documentation",
   "type": "package",
   "public": true,
-  "summary": "How the package talks to M-Pesa, and what does not do what its name says.",
+  "summary": "How the package talks to M-Pesa, and what to know before you change it.",
   "color": "teal",
-  "source": ["src", "config", "database", "tests", "composer.json", "readme.md", "todo.md"],
+  "source": ["src", "config", "tests", "composer.json", "README.md"],
   "reader_knows": ["laravel"],
   "parts": [
-    { "title": "Start here", "chapters": ["what-it-is", "one-payment", "the-answer-comes-later"] },
-    { "title": "Before you change something", "chapters": ["shops-and-keys", "known-problems", "a-new-service"] }
+    {
+      "title": "Start here",
+      "chapters": ["what-it-is", "one-payment", "the-answer-comes-later"]
+    },
+    {
+      "title": "Before you change something",
+      "chapters": ["shops-and-keys", "known-problems", "a-new-service"]
+    }
   ]
 }

@@ -12,18 +12,15 @@ if (! function_exists('default_mpesa_driver')) {
     {
         $value = config('mpesa.configuration.default_driver');
 
-        return force_string($value, 'default');
+        return is_string($value) && $value !== '' ? $value : 'default';
     }
 }
 
 if (! function_exists('default_short_code')) {
     /**
-     * Retrieves the default short code
+     * @param  array<array-key, mixed>  $driver
      *
-     * @param  bool  $useConsumerKeyPair  Whether to use the consumer key pair.
-     * @param  array  $driver  The driver configuration.
-     *
-     * @return string The default short code.
+     * @throws Throwable
      */
     function default_short_code(
         bool $useConsumerKeyPair,
@@ -31,20 +28,16 @@ if (! function_exists('default_short_code')) {
     ): string {
         validate_driver($driver);
 
-        return match ($useConsumerKeyPair) {
-            true => $driver['shortcodes']['business'],
-            false => $driver['shortcodes']['payment'],
-        };
+        $shortCode = data_get($driver, 'shortcodes.' . ($useConsumerKeyPair ? 'business' : 'payment'));
+
+        return is_scalar($shortCode) ? (string) $shortCode : '';
     }
 }
 
 if (! function_exists('access_token_key')) {
-    /**
-     * Retrieve the key used to store the access token in the cache.
-     */
     function access_token_key(string $driver = 'default', bool $useConsumerKeyPair = true): string
     {
-        return config('mpesa.cache.prefix') . '_access_token_' . $driver . '_' . ($useConsumerKeyPair ? 'consumer' : 'payment');
+        return force_string(config('mpesa.cache.prefix')) . '_access_token_' . $driver . '_' . ($useConsumerKeyPair ? 'consumer' : 'payment');
     }
 }
 
@@ -62,38 +55,35 @@ if (! function_exists('fetch_base_url')) {
 
 if (! function_exists('parse_account_balance')) {
     /**
-     * Parse & format the account balance value into a collection.
-     *
-     * @param  string  $result  The account balance value to parse.
-     *
-     * @return Collection the parsed and formatted account balance data.
+     * @return Collection<array-key, mixed>
      */
     function parse_account_balance(string $result): Collection
     {
-        $result = collect(explode('&', $result));
-        $parsed = collect();
+        /** @var array<string, mixed> $balances */
+        $balances = [];
 
-        $result->each(static function ($value) use ($parsed): void {
-            $position = mb_strpos($value, '|');
+        foreach (explode('&', $result) as $account) {
+            $fields = explode('|', $account);
 
-            if ($position === false) {
-                return;
+            if (count($fields) < 2) {
+                continue;
             }
 
-            $key = mb_substr($value, 0, $position);
-            $value = str_replace($key . '|KES|', '', $value);
-            $value = collect(array_unique(explode('|', $value)));
+            $amounts = array_slice($fields, $fields[1] === 'KES' ? 2 : 1);
+            $highest = collect($amounts)->max();
+            $balances[Str::camel($fields[0])] = $highest > 0 ? $highest : collect($amounts)->min();
+        }
 
-            $max = $value->max();
-            $value = tannery($max > 0, $max, $value->min());
-            $parsed->put(Str::camel($key), $value);
-        });
-
-        return $parsed;
+        return new Collection($balances);
     }
 }
 
 if (! function_exists('parse_response')) {
+    /**
+     * @param  Collection<covariant array-key, covariant mixed>  $value
+     *
+     * @return Collection<array-key, mixed>
+     */
     function parse_response(Collection $value): Collection
     {
         return app(ParseResponse::class)->index($value);

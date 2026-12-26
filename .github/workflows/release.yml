@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    branches: ['main']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Publish the newest version in the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/release.sh

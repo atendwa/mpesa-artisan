@@ -19,9 +19,6 @@ class IPWhitelist
         return ! $this->enabled();
     }
 
-    /**
-     * @param  string  $ip  The IP address to check.
-     */
     public function allows(string $ip): bool
     {
         return $this->whitelist()->contains($ip);
@@ -33,7 +30,7 @@ class IPWhitelist
     }
 
     /**
-     * @return Collection A collection of whitelisted IP addresses.
+     * @return Collection<array-key, mixed>
      */
     private function whitelist(): Collection
     {

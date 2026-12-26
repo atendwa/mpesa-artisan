@@ -15,9 +15,15 @@ use Throwable;
 
 class AccountBalance
 {
-    use API, CallbackUrl, IdentifierType, Initiator;
-    use PartyA, Remarks, TimeoutUrl;
+    use API;
+    use CallbackUrl;
+    use IdentifierType;
+    use Initiator;
+    use PartyA;
+    use Remarks;
+    use TimeoutUrl;
 
+    /** @var list<string> */
     protected array $required = [
         'SecurityCredential', 'Initiator', 'ResultURL', 'CommandID',
         'IdentifierType', 'Remarks', 'QueueTimeOutURL', 'PartyA',

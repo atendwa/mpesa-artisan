@@ -18,9 +18,18 @@ use Throwable;
 
 class B2C
 {
-    use Amount,API,CallbackUrl,Initiator,Occasion,PartyA;
-    use PartyB,Remarks,ShortCode,TimeoutUrl;
+    use Amount;
+    use API;
+    use CallbackUrl;
+    use Initiator;
+    use Occasion;
+    use PartyA;
+    use PartyB;
+    use Remarks;
+    use ShortCode;
+    use TimeoutUrl;
 
+    /** @var list<string> */
     protected array $required = [
         'QueueTimeOutURL', 'InitiatorName', 'ResultURL', 'Occassion',
         'Remarks', 'CommandID', 'Amount', 'PartyA', 'PartyB',
@@ -76,7 +85,7 @@ class B2C
         $this->payload->push(['Remarks' => $this->remarks]);
         $this->payload->push(['CommandID' => $this->type]);
         $this->payload->push(['Amount' => $this->amount]);
-        $this->payload->push(['PartyA' => $this->partyA]);
+        $this->payload->push(['PartyA' => filled($this->partyA) ? $this->partyA : $this->shortCode]);
         $this->payload->push(['PartyB' => $this->partyB]);
     }
 }

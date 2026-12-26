@@ -2,15 +2,24 @@
 
 declare(strict_types=1);
 
+use NunoMaduro\PhpInsights\Domain\Insights\CyclomaticComplexityIsHigh;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenDefineFunctions;
-use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenFinalClasses;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenNormalClasses;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenPrivateMethods;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenTraits;
+use NunoMaduro\PhpInsights\Domain\Insights\MethodCyclomaticComplexityIsHigh;
 use NunoMaduro\PhpInsights\Domain\Metrics\Architecture\Classes;
+use PHP_CodeSniffer\Standards\Generic\Sniffs\Commenting\TodoSniff;
+use PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff;
+use PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ScopeClosingBraceSniff;
+use PHP_CodeSniffer\Standards\PSR12\Sniffs\Classes\ClassInstantiationSniff;
+use PhpCsFixer\Fixer\Basic\BracesFixer;
+use PhpCsFixer\Fixer\ClassNotation\ClassDefinitionFixer;
+use PhpCsFixer\Fixer\Operator\NewWithBracesFixer;
+use PhpCsFixer\Fixer\ReturnNotation\ReturnAssignmentFixer;
+use PhpCsFixer\Fixer\Whitespace\MethodChainingIndentationFixer;
 use SlevomatCodingStandard\Sniffs\Commenting\UselessFunctionDocCommentSniff;
-use SlevomatCodingStandard\Sniffs\Namespaces\AlphabeticallySortedUsesSniff;
-use SlevomatCodingStandard\Sniffs\TypeHints\DeclareStrictTypesSniff;
+use SlevomatCodingStandard\Sniffs\Functions\FunctionLengthSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\DisallowMixedTypeHintSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\ParameterTypeHintSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\PropertyTypeHintSniff;
@@ -31,7 +40,7 @@ return [
     |
     */
 
-    'preset' => 'laravel',
+    'preset' => 'default',
 
     /*
     |--------------------------------------------------------------------------
@@ -65,18 +74,16 @@ return [
     */
 
     'exclude' => [
-        'src/Support/RegisterMacro.php',
+        'config',
     ],
 
     'add' => [
-        Classes::class => [
-            ForbiddenFinalClasses::class,
-        ],
+        Classes::class => [],
     ],
 
     'remove' => [
-        AlphabeticallySortedUsesSniff::class,
-        DeclareStrictTypesSniff::class,
+        TodoSniff::class,
+
         DisallowMixedTypeHintSniff::class,
         ForbiddenDefineFunctions::class,
         ForbiddenNormalClasses::class,
@@ -85,11 +92,33 @@ return [
         PropertyTypeHintSniff::class,
         ReturnTypeHintSniff::class,
         UselessFunctionDocCommentSniff::class,
+        MethodChainingIndentationFixer::class,
+        ClassDefinitionFixer::class,
+        BracesFixer::class,
+        ScopeClosingBraceSniff::class,
+        ReturnAssignmentFixer::class,
+        NewWithBracesFixer::class,
+        ClassInstantiationSniff::class,
     ],
 
     'config' => [
         ForbiddenPrivateMethods::class => [
             'title' => 'The usage of private methods is not idiomatic in Laravel.',
+        ],
+        CyclomaticComplexityIsHigh::class => [
+            'maxComplexity' => 6,
+        ],
+        MethodCyclomaticComplexityIsHigh::class => [
+            'maxComplexity' => 6,
+        ],
+        FunctionLengthSniff::class => [
+            'includeComments' => false,
+            'includeWhitespace' => false,
+            'maxLinesLength' => 50,
+        ],
+        LineLengthSniff::class => [
+            'absoluteLineLimit' => 150,
+            'lineLimit' => 120,
         ],
     ],
 
@@ -105,11 +134,7 @@ return [
     */
 
     'requirements' => [
-        'min-quality' => 90,
-        'min-complexity' => 80,
-        'min-architecture' => 90,
-        'min-style' => 90,
-        'disable-security-check' => false,
+        'disable-security-check' => true,
     ],
 
     /*

@@ -12,41 +12,14 @@ class Credentials
     use Driver;
 
     /**
-     * Initiate the process of fetching credentials.
-     *
-     * @return array<string> The credentials [key, secret]
+     * @return array{string, string}
      *
      * @throws Throwable
      */
     public function generate(): array
     {
-        validate_driver($this->driver);
+        $pair = $this->useConsumerKeyPair ? 'consumer' : 'payment';
 
-        return [
-            $this->fetchKey(),
-            $this->fetchSecret(),
-        ];
-    }
-
-    /**
-     * @throws Throwable
-     */
-    private function fetchKey(): string
-    {
-        return match ($this->useConsumerKeyPair) {
-            true => $this->driver['key_pairs']['consumer']['key'],
-            false => $this->driver['key_pairs']['payment']['key'],
-        };
-    }
-
-    /**
-     * @throws Throwable
-     */
-    private function fetchSecret(): string
-    {
-        return match ($this->useConsumerKeyPair) {
-            true => $this->driver['key_pairs']['consumer']['secret'],
-            false => $this->driver['key_pairs']['payment']['secret'],
-        };
+        return [$this->setting("key_pairs.{$pair}.key"), $this->setting("key_pairs.{$pair}.secret")];
     }
 }

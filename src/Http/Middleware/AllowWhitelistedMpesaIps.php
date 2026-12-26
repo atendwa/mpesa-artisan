@@ -13,25 +13,18 @@ use Illuminate\Http\Response;
 class AllowWhitelistedMpesaIps
 {
     /**
-     * Handle an incoming request.
-     *
-     * This method checks if the incoming request's IP address is whitelisted.
-     * If whitelisting is disabled or the IP is allowed, it passes the request.
-     * Otherwise, it returns a 403 Unauthorized response.
-     *
-     * @param  Request  $request  The incoming HTTP request.
-     * @param  Closure  $next  The next middleware to call.
+     * @param  Closure(Request): (Response|JsonResponse)  $next
      */
     public function handle(
         Request $request,
         Closure $next
     ): Response|JsonResponse {
         $ipWhitelist = app(IPWhitelist::class);
-        $allowed = $ipWhitelist->allows($request->ip() ?? '');
 
-        return match (orCheck($ipWhitelist->disabled(), $allowed)) {
-            false => $ipWhitelist->block(),
-            true => $next($request),
-        };
+        if ($ipWhitelist->disabled() || $ipWhitelist->allows($request->ip() ?? '')) {
+            return $next($request);
+        }
+
+        return $ipWhitelist->block();
     }
 }

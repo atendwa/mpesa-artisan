@@ -10,8 +10,11 @@ use Atendwa\MpesaArtisan\Concerns\Utilities\Reference;
 
 class DynamicQR
 {
-    use Amount, API, Reference;
+    use Amount;
+    use API;
+    use Reference;
 
+    /** @var list<string> */
     protected array $required = [
         'RefNo', 'CPI', 'MerchantName', 'Amount', 'Size', 'TrxCode',
     ];

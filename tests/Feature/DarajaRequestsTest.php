@@ -2,106 +2,198 @@
 
 declare(strict_types=1);
 
-use Atendwa\MpesaArtisan\Http\Middleware\AllowWhitelistedMpesaIps;
-use Atendwa\MpesaArtisan\Services\BusinessBuyGoods;
-use Atendwa\MpesaArtisan\Services\BusinessPayBill;
-use Carbon\Carbon;
-use Illuminate\Http\Client\Request as SentRequest;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Router;
+use Atendwa\MpesaArtisan\Facades\Daraja;
+use Atendwa\MpesaArtisan\Services\STK;
+use Atendwa\MpesaArtisan\Tests\TestCase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Route;
 
-beforeEach(function (): void {
-    config([
-        'cache.default' => 'array',
-        'mpesa.drivers.default.initiator_name' => 'initiator',
-        'mpesa.drivers.default.passkey' => 'passkey',
-        'mpesa.drivers.default.security_credential' => 'credential',
-        'mpesa.drivers.default.shortcodes' => ['business' => '600000', 'payment' => '600001'],
-        'mpesa.drivers.default.key_pairs' => [
-            'consumer' => ['key' => 'consumer-key', 'secret' => 'consumer-secret'],
-            'payment' => ['key' => 'payment-key', 'secret' => 'payment-secret'],
-        ],
-        'mpesa.drivers.default.callbacks.default' => 'https://example.test/callback',
-        'mpesa.drivers.default.callbacks.default_timeout_url' => 'https://example.test/timeout',
-    ]);
+it('sends what Daraja asks for', function (Closure $send, string $endpoint, array $fields): void {
+    $send();
 
-    Http::preventStrayRequests();
-    Http::fake([
-        '*oauth*' => Http::response(['access_token' => 'token']),
-        '*' => Http::response(['ResponseCode' => '0']),
-    ]);
-    // The certificate is read from vendor/, as in an application.
-    @mkdir(base_path('vendor/atendwa'), recursive: true);
-    @symlink(dirname(__DIR__, 2), base_path('vendor/atendwa/mpesa-artisan'));
-});
+    expect(TestCase::lastRequest()->url())->toBe('https://sandbox.safaricom.co.ke/' . $endpoint)
+        ->and(TestCase::lastRequest()->hasHeader('Authorization', 'Bearer token'))->toBeTrue()
+        ->and(TestCase::sent())->toMatchArray($fields);
+})->with([
+    'STK push to a pay bill' => [
+        fn (): Collection => stk()->payBill()->partyB('600000')->phoneNumber('254700000000')->amount(1)->reference('INV-1')->description('Shoes')->post(),
+        'mpesa/stkpush/v1/processrequest',
+        ['TransactionType' => 'CustomerPayBillOnline', 'BusinessShortCode' => '600000', 'PartyA' => '254700000000', 'PartyB' => '600000',
+            'PhoneNumber' => '254700000000', 'Amount' => 1, 'AccountReference' => 'INV-1', 'TransactionDesc' => 'Shoes', 'CallBackURL' => 'https://example.test/callback'],
+    ],
+    'STK push to a till' => [
+        fn (): Collection => stk()->buyGoods()->shortCode('9')->callbackUrl('https://a.test')->partyB('5')->phoneNumber('254700000000')->amount(1)->reference('r')->description('d')->post(),
+        'mpesa/stkpush/v1/processrequest',
+        ['TransactionType' => 'CustomerBuyGoodsOnline', 'BusinessShortCode' => '9', 'PartyB' => '5', 'CallBackURL' => 'https://a.test'],
+    ],
+    'STK query' => [
+        fn (): Collection => stk_query()->checkoutRequestID('ws_1')->post(),
+        'mpesa/stkpushquery/v1/query',
+        ['CheckoutRequestID' => 'ws_1', 'BusinessShortCode' => '600000'],
+    ],
+    'C2B addresses' => [
+        fn (): Collection => register_c2b_urls()->cancelled()->confirmationUrl('https://a.test')->validationUrl('https://b.test')->post(),
+        'mpesa/c2b/v2/registerurl',
+        ['ShortCode' => '600000', 'ResponseType' => 'Cancelled', 'ConfirmationURL' => 'https://a.test', 'ValidationURL' => 'https://b.test'],
+    ],
+    'B2C from the payment short code' => [
+        fn (): Collection => b2c()->partyB('254700000000')->amount(50)->remarks('Pay')->occasion('June')->post(),
+        'mpesa/b2c/v1/paymentrequest',
+        ['CommandID' => 'BusinessPayment', 'PartyA' => '600001', 'PartyB' => '254700000000', 'InitiatorName' => 'default-initiator', 'Occassion' => 'June'],
+    ],
+    'B2C from another short code' => [
+        fn (): Collection => b2c()->partyA('8')->partyB('254700000000')->amount(50)->remarks('Pay')->occasion('June')->post(),
+        'mpesa/b2c/v1/paymentrequest',
+        ['PartyA' => '8'],
+    ],
+    'account balance' => [
+        fn (): Collection => account_balance()->partyA('600000')->initiator('someone')->post(),
+        'mpesa/accountbalance/v1/query',
+        ['CommandID' => 'AccountBalance', 'PartyA' => '600000', 'IdentifierType' => '4', 'Initiator' => 'someone', 'Remarks' => 'Get account balance.'],
+    ],
+    'reversal' => [
+        fn (): Collection => reversal()->receiverParty('600000')->transactionID('ABC')->amount(5)->remarks('Wrong')->post(),
+        'mpesa/reversal/v1/request',
+        ['CommandID' => 'TransactionReversal', 'TransactionID' => 'ABC', 'ReceiverParty' => '600000', 'RecieverIdentifierType' => '11', 'Remarks' => 'Wrong'],
+    ],
+    'transaction status' => [
+        fn (): Collection => transaction_status()->partyA('600000')->originatorConversationID('AG_1')->timeoutUrl('https://t.test')->post(),
+        'mpesa/transactionstatus/v1/query',
+        ['CommandID' => 'TransactionStatusQuery', 'IdentifierType' => '4', 'OriginatorConversationID' => 'AG_1', 'QueueTimeOutURL' => 'https://t.test'],
+    ],
+    'tax' => [
+        fn (): Collection => tax_remittance()->partyA('600000')->partyB('572572')->amount(5)->reference('PRN')->post(),
+        'mpesa/b2b/v1/remittax',
+        ['CommandID' => 'PayTaxToKRA', 'AccountReference' => 'PRN', 'SenderIdentifierType' => '4'],
+    ],
+    'pay bill between businesses' => [
+        fn (): Collection => business_pay_bill()->partyA('1')->partyB('2')->amount(5)->reference('r')->requester('254700000000')->post(),
+        'mpesa/b2b/v1/paymentrequest',
+        ['CommandID' => 'BusinessPayBill', 'Requester' => '254700000000'],
+    ],
+    'buy goods between businesses' => [
+        fn (): Collection => business_buy_goods()->partyA('1')->partyB('2')->amount(5)->reference('r')->requester('254700000000')->post(),
+        'mpesa/b2b/v1/paymentrequest',
+        ['CommandID' => 'BusinessBuyGoods', 'PartyA' => '1', 'PartyB' => '2'],
+    ],
+    'B2B express checkout' => [
+        fn (): Collection => b2b_express_checkout()->primaryShortCode('1')->receiverShortCode('2')->requestRefID('ref')->partnerName('Shop')->reference('INV-1')->amount(5)->post(),
+        'v1/ussdpush/get-msisdn',
+        ['RequestRefID' => 'ref', 'primaryShortCode' => '1', 'receiverShortCode' => '2', 'paymentRef' => 'INV-1', 'partnerName' => 'Shop'],
+    ],
+    'QR code' => [
+        fn (): Collection => dynamic_qr()->merchantName('Shop')->reference('INV-1')->amount(5)->creditPartyIdentifier('600000')->size(400)->post(),
+        'mpesa/qrcode/v1/generate',
+        ['MerchantName' => 'Shop', 'RefNo' => 'INV-1', 'CPI' => '600000', 'Size' => 400, 'TrxCode' => 'BG'],
+    ],
+]);
 
-afterEach(function (): void {
-    Carbon::setTestNow();
-    @unlink(base_path('vendor/atendwa/mpesa-artisan'));
-});
-
-/**
- * @return array<array-key, mixed>
- */
-function sentToDaraja(): array
-{
-    $request = collect(Http::recorded())->flatten(1)->filter(fn (mixed $item): bool => $item instanceof SentRequest)->last();
-
-    return $request instanceof SentRequest ? $request->data() : [];
-}
-
-it('sends the hour, minute and second of an STK push, the same as in its password', function (): void {
+it('sends the time of an STK push, the same as in its password', function (): void {
     Carbon::setTestNow('2026-03-04 05:47:09');
 
-    stk()->partyB('600000')->phoneNumber('254700000000')->amount(1)->reference('r')->description('d')->post();
+    stk_query()->checkoutRequestID('ws_1')->post();
 
-    expect(sentToDaraja())->toMatchArray([
+    expect(TestCase::sent())->toMatchArray([
         'Timestamp' => '20260304054709',
-        'Password' => base64_encode('600000passkey20260304054709'),
-        'TransactionType' => 'CustomerPayBillOnline',
+        'Password' => base64_encode('600000default-passkey20260304054709'),
     ]);
 });
 
-it('sends a B2B express checkout', function (): void {
-    b2b_express_checkout()->primaryShortCode('1')->receiverShortCode('2')->requestRefID('ref')
-        ->partnerName('Shop')->reference('INV-1')->amount(5)->post();
+it('sends the kind that was chosen', function (string $field, string $value, Closure $send): void {
+    $send();
 
-    expect(sentToDaraja())->toMatchArray(['RequestRefID' => 'ref', 'primaryShortCode' => '1', 'paymentRef' => 'INV-1']);
+    expect(TestCase::sent()[$field])->toBe($value);
+})->with([
+    ['TrxCode', 'BG', fn (): Collection => dynamic_qr()->buyGoods()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    ['TrxCode', 'WA', fn (): Collection => dynamic_qr()->withdrawFromAgent()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    ['TrxCode', 'PB', fn (): Collection => dynamic_qr()->paybill()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    ['TrxCode', 'SM', fn (): Collection => dynamic_qr()->sendMoney()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    ['TrxCode', 'SB', fn (): Collection => dynamic_qr()->sendToBusiness()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    ['CommandID', 'BusinessPayment', fn (): Collection => b2c()->businessPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    ['CommandID', 'PromotionPayment', fn (): Collection => b2c()->promotionPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    ['CommandID', 'SalaryPayment', fn (): Collection => b2c()->salaryPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    ['ResponseType', 'Completed', fn (): Collection => register_c2b_urls()->completed()->confirmationUrl('a')->validationUrl('b')->post()],
+    ['IdentifierType', '1', fn (): Collection => transaction_status()->msisdn()->partyA('1')->post()],
+    ['IdentifierType', '2', fn (): Collection => transaction_status()->tillNumber()->partyA('1')->post()],
+    ['IdentifierType', '4', fn (): Collection => transaction_status()->organisationShortCode()->partyA('1')->post()],
+    ['IdentifierType', '2', fn (): Collection => account_balance()->tillNumber()->partyA('1')->post()],
+]);
+
+it('leaves the customer out of a payment between businesses that has none', function (): void {
+    business_pay_bill()->partyA('1')->partyB('2')->amount(5)->reference('r')->post();
+
+    expect(TestCase::sent())->not->toHaveKey('Requester');
 });
 
-it('still refuses a B2B express checkout without its reference', function (): void {
-    b2b_express_checkout()->primaryShortCode('1')->receiverShortCode('2')->partnerName('Shop')->reference('INV-1')->amount(5)->post();
-})->throws(InvalidArgumentException::class);
+it('sends nothing when a required field is empty', function (): void {
+    expect(fn (): Collection => stk()->amount(1)->post())->toThrow(InvalidArgumentException::class, 'field is required');
 
-it('tells Daraja apart a till from a pay bill', function (BusinessBuyGoods|BusinessPayBill $service, string $command): void {
-    $service->amount(1)->partyA('1')->partyB('2')->reference('r')->requester('254700000000')->post();
-
-    expect(sentToDaraja()['CommandID'])->toBe($command);
-})->with([[fn (): BusinessBuyGoods => business_buy_goods(), 'BusinessBuyGoods'], [fn (): BusinessPayBill => business_pay_bill(), 'BusinessPayBill']]);
-
-it('lets a callback through the web group without a CSRF token, and other routes not', function (): void {
-    // Laravel skips the check itself while tests run, so this looks at the middleware that is left on each route.
-    $check = class_exists('Illuminate\Foundation\Http\Middleware\PreventRequestForgery')
-        ? 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery'
-        : 'Illuminate\Foundation\Http\Middleware\VerifyCsrfToken';
-    $router = app(Router::class);
-    $router->middlewareGroup('web', [$check]);
-
-    $router->middleware('web')->group(function () use ($router): void {
-        Route::__callStatic('callback', ['mpesa/callback', fn (): string => 'ok']);
-        $router->post('form', fn (): string => 'ok');
-    });
-
-    $middleware = fn (string $uri): array => $router->gatherRouteMiddleware($router->getRoutes()->match(Request::create($uri, 'POST')));
-
-    expect($middleware('mpesa/callback'))->not->toContain($check)->toContain(AllowWhitelistedMpesaIps::class)
-        ->and($middleware('form'))->toContain($check);
+    Http::assertNothingSent();
 });
 
-it('only lists whole addresses of Safaricom', function (): void {
-    foreach ((array) config('mpesa.whitelisted_ips') as $ip) {
-        expect(filter_var($ip, FILTER_VALIDATE_IP))->toBe($ip);
-    }
+it('encrypts the password of the initiator with the certificate of the environment', function (string $environment, string $host): void {
+    config(['mpesa.environment' => $environment]);
+
+    reversal()->receiverParty('1')->transactionID('ABC')->amount(5)->post();
+
+    $credential = TestCase::sent()['SecurityCredential'];
+
+    expect(str_starts_with(TestCase::lastRequest()->url(), $host))->toBeTrue()
+        ->and(is_string($credential) ? mb_strlen((string) base64_decode($credential, true), '8bit') : 0)->toBe(256);
+})->with([['sandbox', 'https://sandbox.safaricom.co.ke/'], ['live', 'https://api.safaricom.co.ke/']]);
+
+it('says so when the password of the initiator is missing', function (): void {
+    config(['mpesa.drivers.default.security_credential' => '']);
+
+    account_balance()->partyA('1')->post();
+})->throws(Exception::class, 'Security Credential is not set!');
+
+it('says so when the password of the initiator is too long to encrypt', function (): void {
+    config(['mpesa.drivers.default.security_credential' => str_repeat('x', 300)]);
+
+    account_balance()->partyA('1')->post();
+})->throws(Exception::class, 'could not be encrypted');
+
+it('uses the driver that is asked for, and otherwise the one of the settings', function (): void {
+    stk_query()->driver('shop')->checkoutRequestID('ws_1')->post();
+    expect(TestCase::sent()['BusinessShortCode'])->toBe('700000');
+
+    stk_query()->checkoutRequestID('ws_1')->post();
+    expect(TestCase::sent()['BusinessShortCode'])->toBe('600000');
+
+    config(['mpesa.configuration.default_driver' => 'shop']);
+    stk_query()->checkoutRequestID('ws_1')->post();
+    expect(TestCase::sent()['BusinessShortCode'])->toBe('700000');
+
+    config(['mpesa.configuration.default_driver' => '']);
+    stk_query()->checkoutRequestID('ws_1')->post();
+    expect(TestCase::sent()['BusinessShortCode'])->toBe('600000');
 });
+
+it('takes the keys and short code of the payment pair', function (): void {
+    stk_query()->useConsumerKeyPair(false)->checkoutRequestID('ws_1')->post();
+
+    $asked = Http::recorded(fn (Request $request): bool => str_contains($request->url(), 'oauth'))->flatten(1)->first();
+
+    expect(TestCase::sent()['BusinessShortCode'])->toBe('600001')
+        ->and($asked instanceof Request && $asked->hasHeader('Authorization', 'Basic ' . base64_encode('default-payment:secret')))->toBeTrue();
+});
+
+it('refuses a driver that is missing or not complete', function (): void {
+    config(['mpesa.drivers.half' => ['initiator_name' => 'x']]);
+
+    expect(fn (): STK => stk()->driver('nothing'))->toThrow(Exception::class, 'Driver not found!')
+        ->and(fn (): Collection => stk_query()->driver('half')->checkoutRequestID('1')->post())->toThrow(Exception::class, 'The mpesa driver is missing the key: passkey');
+});
+
+it('offers every service on the facade too', function (string $method, callable $helper): void {
+    expect(Daraja::{$method}())->toEqual($helper())
+        ->and(daraja()->{$method}())->toEqual($helper());
+})->with([
+    ['dynamicQr', 'dynamic_qr'], ['stk', 'stk'], ['stkQuery', 'stk_query'], ['registerC2BUrls', 'register_c2b_urls'], ['b2c', 'b2c'],
+    ['accountBalance', 'account_balance'], ['reversal', 'reversal'], ['transactionStatus', 'transaction_status'],
+    ['b2BExpressCheckout', 'b2b_express_checkout'], ['businessPayBill', 'business_pay_bill'], ['businessBuyGoods', 'business_buy_goods'],
+    ['taxRemittance', 'tax_remittance'],
+]);

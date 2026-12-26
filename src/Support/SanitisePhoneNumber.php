@@ -14,29 +14,19 @@ use RuntimeException;
 class SanitisePhoneNumber
 {
     /**
-     * Sanitise the phone number through a pipeline.
-     *
-     * @param  string  $phoneNumber  The phone number to sanitise
-     *
-     * @return string The sanitised phone number
-     *
      * @throws RuntimeException
      */
     public function index(string $phoneNumber): string
     {
-        $phoneNumber = match (blank($phoneNumber)) {
-            true => $phoneNumber,
-            default => Pipeline::send($phoneNumber)->through([
-                RemovePlus::class,
-                RemoveCountryCode::class,
-                RemoveLeadingZero::class,
-                ValidatePhoneNumber::class,
-            ])->then(static fn ($phoneNumber): string => '254' . $phoneNumber),
-        };
+        if (blank($phoneNumber)) {
+            return '';
+        }
 
-        return match (is_string($phoneNumber)) {
-            true => $phoneNumber,
-            default => '',
-        };
+        return force_string(Pipeline::send($phoneNumber)->through([
+            RemovePlus::class,
+            RemoveCountryCode::class,
+            RemoveLeadingZero::class,
+            ValidatePhoneNumber::class,
+        ])->then(static fn (string $phoneNumber): string => '254' . $phoneNumber));
     }
 }

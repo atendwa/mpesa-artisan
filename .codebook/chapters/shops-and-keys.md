@@ -12,7 +12,7 @@ focus: 'payment' =>
 focus: default_driver
 ```
 
-A **driver** is one business. `stk()->driver('shop')` takes that set. Each must have every key of the example, or
+A **driver** is one business. `stk()->driver('shop')` takes that set, and without `driver()` it is the one of `MPESA_DRIVER`. Each must have every key of the example, or
 [ValidateDriver](src/Core/ValidateDriver.php#ValidateDriver) throws.
 
 In a driver are two pairs of keys, because Safaricom gives other keys for paying out than for taking money.
@@ -43,7 +43,6 @@ Each driver and pair of keys has its own token in the cache, for `MPESA_CACHE_TT
 Paying out, reversing and looking up need the initiator. [SecurityCredential](src/Support/API/SecurityCredential.php#SecurityCredential.generate) encrypts its password with
 Safaricom's certificate, one for the sandbox and one for live. Put the **plain** password in the setting: a value that is already encrypted is encrypted again, and Safaricom refuses it.
 
-The certificates are read from `vendor/atendwa/mpesa-artisan`. An application with its vendor folder elsewhere cannot use these services. When Safaricom changes a certificate, this package needs a
-release.
+The certificates are in `src/Storage/Certificates`. When Safaricom changes one, this package needs a release.
 
 `environment` counts as live for every value except `sandbox`. A typing mistake there sends real requests.

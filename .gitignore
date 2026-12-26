@@ -1,9 +1,5 @@
+/vendor
+/composer.lock
+/.phpunit.cache
 .idea
-.phpunit.cache
-build
-composer.lock
-coverage
-docs
-phpunit.xml
-vendor
-node_modules
+/build

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Atendwa\MpesaArtisan\Core;
 
 use Atendwa\MpesaArtisan\Services\AccountBalance;
