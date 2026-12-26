@@ -7,7 +7,6 @@ namespace Atendwa\MpesaArtisan\Support\API;
 use Atendwa\MpesaArtisan\Concerns\Core\Driver;
 use Exception;
 use Illuminate\Support\Facades\File;
-use RuntimeException;
 use Throwable;
 
 class SecurityCredential
@@ -19,40 +18,15 @@ class SecurityCredential
      */
     public function generate(): string
     {
-        validate_driver($this->driver);
+        $credential = $this->setting('security_credential');
 
-        $securityCredential = $this->fetchSecurityCredential();
-        $cert = $this->fetchCertificate();
-        openssl_public_encrypt($securityCredential, $encrypted, $cert);
+        throw_if(blank($credential), new Exception('Security Credential is not set!'));
+
+        $certificate = config('mpesa.environment') === 'sandbox' ? 'sandbox.cert' : 'live.cert';
+        $isEncrypted = openssl_public_encrypt($credential, $encrypted, File::get(__DIR__ . '/../../Storage/Certificates/' . $certificate));
+
+        throw_if(! $isEncrypted || ! is_string($encrypted), new Exception('The Security Credential could not be encrypted.'));
 
         return base64_encode($encrypted);
-    }
-
-    /**
-     * @throws Throwable
-     */
-    private function fetchSecurityCredential(): string
-    {
-        $value = $this->driver['security_credential'];
-        $message = 'Security Credential is not set!';
-        throw_if(blank($value), new Exception($message));
-
-        return $value;
-    }
-
-    /**
-     * @return string The fetched certificate
-     *
-     * @throws RuntimeException
-     */
-    private function fetchCertificate(): string
-    {
-        $base = 'vendor/atendwa/mpesa-artisan/src/Storage/Certificates/';
-        $certName = match (config('mpesa.environment')) {
-            'sandbox' => 'sandbox.cert',
-            default => 'live.cert',
-        };
-
-        return File::get(base_path($base . $certName));
     }
 }

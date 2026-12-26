@@ -21,14 +21,13 @@ This is the smallest complete one. Copy it.
 
 Safaricom spells some names wrong, such as `Occassion` and `RecieverIdentifierType`. Keep them so.
 
-`BillManager` in `src/Services/Todo` is empty and is not offered to anyone.
-
 ## Releasing
 
-Work goes to `main` with a pull request. CI runs only the tests. Push a tag such as `v1.0.2`, and Packagist reads it by itself.
+1. Work goes to `develop` with a pull request. Write what changed at the top of `CHANGELOG.md`, under the new version and its date.
+2. A pull request from `develop` to `main`, merged with a merge commit. `release.yml` makes the tag and the release, and Packagist reads the tag by itself.
 
 An application keeps its own copy of `config/mpesa.php`. A corrected address or a new endpoint in the package does not reach it, so say it in the release notes.
 
 ## Where to start
 
-A safe first task: let [RemoveCountryCode](src/Pipes/RemoveCountryCode.php#RemoveCountryCode) remove `254` only at the start of a number, with a test for `254712254678`.
+A safe first task: let [SanitisePhoneNumber](src/Support/SanitisePhoneNumber.php#SanitisePhoneNumber) take a number with spaces, with a test for `0712 345 678`.

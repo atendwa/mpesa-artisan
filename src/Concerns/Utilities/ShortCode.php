@@ -17,11 +17,6 @@ trait ShortCode
 
     protected function defaultShortCode(): void
     {
-        $check = $this->useConsumerKeyPair;
-
-        $this->shortCode = match (filled($this->shortCode)) {
-            default => default_short_code($check, $this->driver),
-            true => $this->shortCode,
-        };
+        $this->shortCode = filled($this->shortCode) ? $this->shortCode : default_short_code($this->useConsumerKeyPair, $this->driver);
     }
 }

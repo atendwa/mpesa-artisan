@@ -4,7 +4,7 @@ name: Delete merged branch
 on:
   pull_request:
     types: [closed]
-    branches: [main]
+    branches: [develop]
 
 permissions:
   contents: write

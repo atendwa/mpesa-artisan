@@ -4,29 +4,21 @@ declare(strict_types=1);
 
 namespace Atendwa\MpesaArtisan\Commands;
 
+use Atendwa\MpesaArtisan\MpesaArtisanServiceProvider;
 use Illuminate\Console\Command;
 
 class InstallMpesaArtisan extends Command
 {
-    protected $signature = 'mpesa-artisan:install';
+    protected $signature = 'mpesa-artisan:install {--force : Replace the config files you already have}';
 
-    protected $description = 'Published Mpesa Artisan package assets.';
+    protected $description = 'Publish the config files of Mpesa Artisan.';
 
     public function handle(): void
     {
-        info('Installing mpesa-artisan...');
-
-        $param = [
-            '--provider' => "Atendwa\MpesaArtisan\MpesaArtisanServiceProvider",
-            '--force' => 'true',
-        ];
-
-        $tag = ['--tag' => 'config'];
-        $this->call('vendor:publish', array_merge($param, $tag));
-
-        $tag = ['--tag' => 'migrations'];
-        $this->call('vendor:publish', array_merge($param, $tag));
-
-        $this->info('Mpesa Artisan is ready to go. Happy coding!');
+        $this->call('vendor:publish', [
+            '--provider' => MpesaArtisanServiceProvider::class,
+            '--force' => $this->option('force'),
+            '--tag' => 'config',
+        ]);
     }
 }

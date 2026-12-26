@@ -11,7 +11,10 @@ use Atendwa\MpesaArtisan\Concerns\Utilities\Reference;
 
 class B2BExpressCheckOut
 {
-    use Amount, API, CallbackUrl, Reference;
+    use Amount;
+    use API;
+    use CallbackUrl;
+    use Reference;
 
     protected string $primaryShortCode = '';
 
@@ -21,6 +24,7 @@ class B2BExpressCheckOut
 
     protected string $partnerName = '';
 
+    /** @var list<string> */
     protected array $required = [
         'primaryShortCode', 'receiverShortCode', 'RequestRefID',
         'paymentRef', 'callbackUrl', 'partnerName', 'amount',

@@ -17,11 +17,7 @@ class AccessToken
     use Driver;
 
     /**
-     * Initiates the process to generate an access token.
-     *
-     * @return string The generated access token.
-     *
-     * @throws Throwable If an error occurs during the process.
+     * @throws Throwable
      */
     public function generate(): string
     {
@@ -32,10 +28,6 @@ class AccessToken
     }
 
     /**
-     * Fetches the access token directly from the API.
-     *
-     * @return string The fetched access token.
-     *
      * @throws ConnectionException
      * @throws Throwable
      */
@@ -54,10 +46,6 @@ class AccessToken
     }
 
     /**
-     * Fetches the access token from cache.
-     *
-     * @return string The fetched access token.
-     *
      * @throws RuntimeException
      */
     private function fetchTokenFromCache(): string
@@ -72,9 +60,16 @@ class AccessToken
         $token = $this->fetchToken();
 
         if ($token !== '') {
-            Cache::put($key, $token, (int) config('mpesa.cache.ttl', 3300));
+            Cache::put($key, $token, $this->lifetime());
         }
 
         return $token;
+    }
+
+    private function lifetime(): int
+    {
+        $seconds = config('mpesa.cache.ttl');
+
+        return is_numeric($seconds) ? (int) $seconds : 3300;
     }
 }

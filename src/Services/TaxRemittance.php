@@ -17,9 +17,17 @@ use Throwable;
 
 class TaxRemittance
 {
-    use Amount, API, CallbackUrl, Initiator, PartyA;
-    use PartyB, Reference, Remarks, TimeoutUrl;
+    use Amount;
+    use API;
+    use CallbackUrl;
+    use Initiator;
+    use PartyA;
+    use PartyB;
+    use Reference;
+    use Remarks;
+    use TimeoutUrl;
 
+    /** @var list<string> */
     protected array $required = [
         'AccountReference', 'QueueTimeOutURL', 'ResultURL', 'CommandID',
         'RecieverIdentifierType', 'Initiator', 'SenderIdentifierType',

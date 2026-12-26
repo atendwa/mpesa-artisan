@@ -29,20 +29,15 @@ payment is stored, no request is repeated. That is the work of the application.
 
 ```bash
 composer install
-vendor/bin/pest
-vendor/bin/phpstan analyse
+composer test
+composer quality   # Pint, Rector, Sloppy, PHPStan and Pest
 ```
 
-`composer.json` asks only for PHP and OpenSSL, but the code needs Laravel. There is almost nothing tested yet. So try a change with Laravel's `Http::fake()`, or in Safaricom's sandbox with sandbox keys.
+No test sends a real request: [TestCase](tests/TestCase.php#TestCase.setUp) answers in the place of Safaricom, and refuses what it does not know. To see a real answer, use Safaricom's sandbox with sandbox keys.
 
 ```list
 of: commands
-mpesa-artisan:install: Replaces config/mpesa.php and config/directory.php without asking. Never run it a second time in an application that changed them.
-```
-
-```list
-of: models
-MpesaTransaction: Not used. The models and migrations are the start of a log that was never finished, and the migrations are not loaded.
+mpesa-artisan:install: Publishes config/mpesa.php and config/directory.php. It keeps files that are there, unless you add --force.
 ```
 
 ```list

@@ -17,8 +17,6 @@ trait Remarks
 
     protected function defaultRemark(string $default): void
     {
-        $remark = $this->remarks;
-        $value = tannery(filled($remark), $remark, $default);
-        $this->remarks = force_string($value);
+        $this->remarks = filled($this->remarks) ? $this->remarks : $default;
     }
 }
