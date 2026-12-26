@@ -1,38 +1,50 @@
 {
     "name": "atendwa/mpesa-artisan",
-    "description": "A Laravel package designed to seamlessly integrate M-Pesa daraja APIs in your laravel project.",
+    "description": "M-Pesa for Laravel: STK push, C2B, B2C, B2B, reversals, balances and callbacks through the Daraja API of Safaricom.",
+    "type": "library",
     "keywords": [
-        "Atendwa", "laravel", "mpesa", "daraja", "safaricom", "mpesa-artisan",
-        "mpesa api", "daraja api", "mpesa laravel", "mpesa daraja", "mpesa integration",
-        "b2c", "b2b", "c2b", "stk push","stk query", "mpesa online", "mpesa online payment"
+        "laravel",
+        "mpesa",
+        "m-pesa",
+        "daraja",
+        "safaricom",
+        "stk-push",
+        "b2c",
+        "c2b",
+        "payments",
+        "kenya"
     ],
     "homepage": "https://github.com/atendwa/mpesa-artisan",
     "license": "MIT",
     "authors": [
         {
-            "name": "Anthony Tendwa Michael",
-            "email": "tendwa.am@gmail.com",
-            "role": "Developer"
+            "name": "Anthony Tendwa",
+            "homepage": "https://github.com/atendwa"
         }
     ],
     "require": {
-        "php": "^8.2",
-        "ext-openssl": "*"
+        "php": "^8.3",
+        "ext-openssl": "*",
+        "illuminate/cache": "^12.0|^13.0",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/pipeline": "^12.0|^13.0",
+        "illuminate/routing": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
+        "heyosseus/phpstan-sloppy": "^1.1",
+        "heyosseus/sloppy": "^1.8.4",
         "larastan/larastan": "^3.15",
-        "laravel/pint": "^1.16",
-        "nunomaduro/collision": "^8.1.1",
-        "nunomaduro/phpinsights": "^2.11",
-        "orchestra/testbench": "^11.3",
-        "pestphp/pest": "^5.3.7",
-        "pestphp/pest-plugin-arch": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0.1",
+        "laravel/pint": "^1.32.3",
+        "nunomaduro/phpinsights": "^2.15.1",
+        "orchestra/testbench": "^10.0|^11.3",
+        "pestphp/pest": "^4.0|^5.3",
+        "pestphp/pest-plugin-arch": "^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0|^5.0",
         "pestphp/pest-plugin-phpstan": "^5.2",
-        "phpstan/extension-installer": "^1.3",
-        "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
-        "spatie/laravel-ray": "^1.35"
+        "projektgopher/whisky": "^0.7.4",
+        "rector/rector": "^2.9.2"
     },
     "autoload": {
         "psr-4": {
@@ -50,29 +62,31 @@
         }
     },
     "scripts": {
-        "post-autoload-dump": "@composer run prepare",
-        "clear": "@php vendor/bin/testbench package:purge-mpesa-artisan --ansi",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "build": [
-            "@composer run prepare",
-            "@php vendor/bin/testbench workbench:build --ansi"
-        ],
-        "start": [
-            "Composer\\Config::disableProcessTimeout",
-            "@composer run build",
-            "@php vendor/bin/testbench serve"
-        ],
-        "analyse": "vendor/bin/phpstan analyse",
-        "test": "vendor/bin/pest",
-        "test-coverage": "vendor/bin/pest --coverage",
-        "format": "vendor/bin/pint"
+        "test": "pest",
+        "test:coverage": "php -d pcov.directory=src vendor/bin/pest --coverage --min=95",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "quality": [
+            "pint --test",
+            "rector --dry-run --no-diffs",
+            "sloppy ci --fail-on=high",
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true,
-            "phpstan/extension-installer": true,
-            "pestphp/pest-plugin": true
+            "pestphp/pest-plugin": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "policy": {
+            "cooldown": {
+                "period": "48 hours",
+                "ignore": [
+                    "atendwa/*"
+                ]
+            }
         }
     },
     "extra": {

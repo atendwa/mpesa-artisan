@@ -15,8 +15,15 @@ use Throwable;
 
 class STK
 {
-    use Amount,API, CallbackUrl,PartyB,PhoneNumber,Reference,ShortCode;
+    use Amount;
+    use API;
+    use CallbackUrl;
+    use PartyB;
+    use PhoneNumber;
+    use Reference;
+    use ShortCode;
 
+    /** @var list<string> */
     protected array $required = [
         'BusinessShortCode', 'Password', 'Timestamp', 'TransactionType',
         'CallBackURL', 'AccountReference', 'TransactionDesc',

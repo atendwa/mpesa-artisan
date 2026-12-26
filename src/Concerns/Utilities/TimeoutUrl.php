@@ -17,11 +17,6 @@ trait TimeoutUrl
 
     protected function defaultTimeoutUrl(): void
     {
-        validate_driver($this->driver);
-        $default = $this->driver['callbacks']['default_timeout_url'];
-
-        $value = $this->timeoutUrl;
-        $value = tannery(filled($value), $value, $default);
-        $this->timeoutUrl = force_string($value);
+        $this->timeoutUrl = filled($this->timeoutUrl) ? $this->timeoutUrl : $this->setting('callbacks.default_timeout_url');
     }
 }

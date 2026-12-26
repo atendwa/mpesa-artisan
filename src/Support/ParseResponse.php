@@ -8,8 +8,16 @@ use Illuminate\Support\Collection;
 
 class ParseResponse
 {
+    /**
+     * @var Collection<array-key, mixed>
+     */
     private Collection $response;
 
+    /**
+     * @param  Collection<covariant array-key, covariant mixed>  $response
+     *
+     * @return Collection<array-key, mixed>
+     */
     public function index(Collection $response): Collection
     {
         $this->response = format_response_keys($response);
@@ -21,10 +29,10 @@ class ParseResponse
 
         $description = $this->response->get('responseDescription') ?? '';
         $customerMessage = $this->response->get('customerMessage') ?? '';
-        match ($description === $customerMessage) {
-            true => $this->response->forget('customerMessage'),
-            default => null,
-        };
+
+        if ($description === $customerMessage) {
+            $this->response->forget('customerMessage');
+        }
 
         return $this->response;
     }
@@ -34,10 +42,9 @@ class ParseResponse
         $hasErrors = $this->response->has('errorMessage');
         $this->response->put('hasErrors', $hasErrors);
 
-        match ($hasErrors) {
-            true => $this->queryDirectory(),
-            default => null,
-        };
+        if ($hasErrors) {
+            $this->queryDirectory();
+        }
     }
 
     private function queryDirectory(): void
@@ -48,12 +55,12 @@ class ParseResponse
 
     private function checkStatus(string $key, string $statusKey): void
     {
-        $code = force_string($this->response->get($key));
+        $code = $this->response->get($key);
+        $code = is_int($code) ? (string) $code : force_string($code);
 
-        match (blank($code)) {
-            true => null,
-            default => $this->addStatus($code, $key, $statusKey),
-        };
+        if (filled($code)) {
+            $this->addStatus(reduce_character($code), $key, $statusKey);
+        }
     }
 
     private function assertSuccess(): void
@@ -62,10 +69,7 @@ class ParseResponse
         $response = $this->response->get('successfulResponse');
         $result = $this->response->get('successfulResult');
 
-        $success = andCheck($noErrors, boolval($response));
-        $success = andCheck($success, boolval($result));
-
-        $this->response->put('absoluteSuccess', $success);
+        $this->response->put('absoluteSuccess', $noErrors && $response && $result);
     }
 
     private function addStatus(
@@ -73,7 +77,7 @@ class ParseResponse
         string $key,
         string $statusKey
     ): void {
-        $this->response->put($key, reduce_character($code));
+        $this->response->put($key, $code);
         $this->response->put($statusKey, $code === '0');
     }
 }

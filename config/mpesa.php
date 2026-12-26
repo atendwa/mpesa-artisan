@@ -1,16 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 return [
-    // This determines if the application is in 'sandbox' or 'live' mode
     'environment' => env('MPESA_ENVIRONMENT', 'sandbox'),
 
-    // These are the base URLs for sandbox and live environments
     'urls' => [
         'sandbox' => env('MPESA_SANDBOX_URL', 'https://sandbox.safaricom.co.ke'),
         'live' => env('MPESA_LIVE_URL', 'https://api.safaricom.co.ke'),
     ],
 
-    // These are the various API endpoints used in the application
     'endpoints' => [
         'access_token' => env('MPESA_ACCESS_TOKEN', 'oauth/v1/generate?grant_type=client_credentials'),
         'account_balance' => env('MPESA_ACCOUNT_BALANCE_ENDPOINT', 'mpesa/accountbalance/v1/query'),
@@ -27,7 +26,6 @@ return [
         'b2c' => env('MPESA_B2C_ENDPOINT', 'mpesa/b2c/v1/paymentrequest'),
     ],
 
-    // Contains settings for different MPESA drivers
     'drivers' => [
         'default' => [
             'initiator_name' => env('MPESA_INITIATOR_NAME', ''),
@@ -58,21 +56,17 @@ return [
         ],
     ],
 
-    // Additional configuration settings
     'configuration' => [
         'default_driver' => env('MPESA_DRIVER', 'default'),
-        'sanitise_phone_number' => env('SANITISE_PHONE_NUMBER', true),
         'use_whitelist' => env('USE_IP_WHITELIST', true),
     ],
 
-    // Cache settings for MPESA responses
     'cache' => [
         'enabled' => env('MPESA_CACHE_ENABLED', true),
         'prefix' => env('MPESA_CACHE_PREFIX', 'mpesa_artisan_cache'),
         'ttl' => env('MPESA_CACHE_TTL', 3300),
     ],
 
-    // List of IPs allowed to access the application
     'whitelisted_ips' => [
         '196.201.214.200',
         '196.201.214.206',

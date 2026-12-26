@@ -18,15 +18,11 @@ class DarajaClient
     private string $endpoint;
 
     /**
-     * @var array<mixed> The payload data to be sent in the request.
+     * @var array<string, mixed>
      */
     private array $payload;
 
     /**
-     * Set the endpoint for the API request.
-     *
-     * @param  string  $endpoint  The API endpoint
-     *
      * @return $this
      */
     public function endpoint(string $endpoint): self
@@ -37,9 +33,7 @@ class DarajaClient
     }
 
     /**
-     * Set the payload for the API request.
-     *
-     * @param  array<mixed>  $payload  The request payload
+     * @param  array<string, mixed>  $payload
      *
      * @return $this
      */
@@ -51,9 +45,7 @@ class DarajaClient
     }
 
     /**
-     * Initiate the API request.
-     *
-     * @return Collection<mixed> The response from the API
+     * @return Collection<array-key, mixed>
      *
      * @throws ConnectionException
      * @throws Throwable

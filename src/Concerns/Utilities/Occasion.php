@@ -17,8 +17,6 @@ trait Occasion
 
     protected function defaultOccasion(string $default): void
     {
-        $remark = $this->occasion;
-        $value = tannery(filled($remark), $remark, $default);
-        $this->occasion = force_string($value);
+        $this->occasion = filled($this->occasion) ? $this->occasion : $default;
     }
 }

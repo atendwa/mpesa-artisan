@@ -5,21 +5,27 @@ kind: reference
 needs: [one-payment, shops-and-keys]
 ---
 
-Each of these was tried, with requests that were not really sent.
-
 | What | What really happens |
 |---|---|
-| `transaction_status()->tillNumber()` | Has no effect. The type sent is always 4, a short code |
-| `MPESA_DRIVER` in the settings | Has no effect. Without `driver()`, the driver is always `default` |
+| `b2c()->useConsumerKeyPair(true)` | Has no effect. [B2C](src/Services/B2C.php#B2C.preload) always uses the payment pair |
+| `stk()->phoneNumber('0712345678')` | Is sent as it is, and Safaricom refuses it. Call `sanitise_phone_number()` first |
+| `MPESA_ENVIRONMENT=Sandbox` | Is live. Only `sandbox`, in small letters, is not |
+| `transaction_status()` without an id | Is sent. Safaricom refuses it |
 
 ## Phone numbers
 
 ```codebook
-show: src/Pipes/RemoveCountryCode.php#RemoveCountryCode.handle
-focus: str_replace
+show: src/Support/SanitisePhoneNumber.php#SanitisePhoneNumber.index
+focus: ValidatePhoneNumber
 ```
 
-This removes **every** `254`, so `254712254678` becomes too short and is refused. `0712254678` works. And `phoneNumber()` does not clean a number by itself: call
-`sanitise_phone_number()` first. It accepts no spaces.
+Each pipe takes away one thing at the **start**. What is left must be nine digits. Spaces are refused.
 
-The setting `sanitise_phone_number` is not read anywhere.
+## A balance is one number per account
+
+```codebook
+show: src/Helpers/mpesa.php#parse_account_balance
+focus: $highest
+```
+
+Safaricom gives four amounts for each account. This keeps the highest, or the lowest when none is above zero. So of an account with money on hold you see the total, not what can be spent.

@@ -17,11 +17,6 @@ trait CallbackUrl
 
     protected function defaultCallbackUrl(): void
     {
-        validate_driver($this->driver);
-        $default = $this->driver['callbacks']['default'];
-
-        $value = $this->callbackUrl;
-        $value = tannery(filled($value), $value, $default);
-        $this->callbackUrl = force_string($value);
+        $this->callbackUrl = filled($this->callbackUrl) ? $this->callbackUrl : $this->setting('callbacks.default');
     }
 }

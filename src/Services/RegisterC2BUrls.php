@@ -9,8 +9,10 @@ use Atendwa\MpesaArtisan\Concerns\Utilities\ShortCode;
 
 class RegisterC2BUrls
 {
-    use API, ShortCode;
+    use API;
+    use ShortCode;
 
+    /** @var list<string> */
     protected array $required = [
         'ShortCode', 'ResponseType', 'ConfirmationURL', 'ValidationURL',
     ];

@@ -17,11 +17,6 @@ trait Initiator
 
     protected function defaultInitiator(): void
     {
-        validate_driver($this->driver);
-        $default = $this->driver['initiator_name'];
-
-        $value = $this->initiator;
-        $value = tannery(filled($value), $value, $default);
-        $this->initiator = force_string($value);
+        $this->initiator = filled($this->initiator) ? $this->initiator : $this->setting('initiator_name');
     }
 }

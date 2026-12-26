@@ -17,9 +17,17 @@ use Throwable;
 
 class TransactionStatus
 {
-    use API,CallbackUrl,Occasion,PartyA, TransactionID;
-    use IdentifierType,Initiator,Remarks,TimeoutUrl;
+    use API;
+    use CallbackUrl;
+    use IdentifierType;
+    use Initiator;
+    use Occasion;
+    use PartyA;
+    use Remarks;
+    use TimeoutUrl;
+    use TransactionID;
 
+    /** @var list<string> */
     protected array $required = [
         'Initiator', 'SecurityCredential', 'CommandID', 'PartyA', 'Remarks',
         'IdentifierType', 'ResultURL', 'QueueTimeOutURL', 'Occasion',
@@ -65,6 +73,6 @@ class TransactionStatus
         $this->payload->push(['Occasion' => $this->occasion]);
         $this->payload->push(['Remarks' => $this->remarks]);
         $this->payload->push(['PartyA' => $this->partyA]);
-        $this->payload->push(['IdentifierType' => '4']);
+        $this->payload->push(['IdentifierType' => $this->identifierType]);
     }
 }

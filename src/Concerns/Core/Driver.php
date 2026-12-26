@@ -6,25 +6,20 @@ namespace Atendwa\MpesaArtisan\Concerns\Core;
 
 use Exception;
 use Illuminate\Support\Facades\Config;
-use RuntimeException;
 use Throwable;
 
 trait Driver
 {
-    protected string $driverKey = 'default';
-
-    protected array $driver;
+    protected string $driverKey = '';
 
     /**
-     * Indicates whether to use the consumer or payment key pair.
+     * @var array<array-key, mixed>
      */
+    protected array $driver;
+
     protected bool $useConsumerKeyPair = true;
 
     /**
-     * Set the driver key and load the corresponding driver configuration.
-     *
-     * @param  string  $value  The value of the driver key.
-     *
      * @throws Throwable
      */
     public function driver(string $value): self
@@ -35,13 +30,6 @@ trait Driver
         return $this;
     }
 
-    /**
-     * Set the flag to use the consumer or payment key pair.
-     *
-     * @param  bool  $value  The value to set for using the consumer key pair
-     *
-     * @throws RuntimeException
-     */
     public function useConsumerKeyPair(bool $value): self
     {
         $this->useConsumerKeyPair = $value;
@@ -50,45 +38,28 @@ trait Driver
     }
 
     /**
-     * Load the driver configuration based on the current driver key.
-     *
      * @throws Throwable
      */
     protected function loadDriver(): void
     {
-        $this->loadDriverName();
-        $this->checkDriver();
+        $this->driverKey = filled($this->driverKey) ? $this->driverKey : default_mpesa_driver();
 
-        $this->driver = Config::get('mpesa.drivers.' . $this->driverKey);
+        $driver = Config::get('mpesa.drivers.' . $this->driverKey);
+
+        throw_if(! is_array($driver), new Exception('Driver not found!'));
+
+        $this->driver = $driver;
     }
 
     /**
-     * Load the driver name
-     */
-    private function loadDriverName(): void
-    {
-        match (blank($this->driverKey)) {
-            true => $this->loadDefaultDriverName(),
-            default => null,
-        };
-    }
-
-    /**
-     * Load the default driver name if the current driver key is blank.
-     */
-    private function loadDefaultDriverName(): void
-    {
-        $this->driverKey = default_mpesa_driver();
-    }
-
-    /**
-     * Check if the specified driver exists in the configuration.
-     *
      * @throws Throwable
      */
-    private function checkDriver(): void
+    protected function setting(string $key): string
     {
-        $exists = Config::has('mpesa.drivers.' . $this->driverKey);
-        throw_if(! $exists, new Exception('Driver not found!'));
+        validate_driver($this->driver);
+
+        $value = data_get($this->driver, $key);
+
+        return is_scalar($value) ? (string) $value : '';
     }
 }

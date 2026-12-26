@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     '1037' => [
         'cause' => 'No response from the user',

@@ -22,27 +22,25 @@ trait API
 
     protected DarajaClient $darajaClient;
 
+    /**
+     * @var Collection<int, array<string, mixed>>
+     */
     protected Collection $payload;
 
     protected string $endpoint;
 
-    /**
-     * One moment for the whole request: Safaricom compares it with the one inside the password.
-     */
     protected string $timestamp = '';
 
     /**
-     * Prepares necessary assets & sends a request to the endpoint.
+     * @return Collection<array-key, mixed>
      *
-     * @return Collection containing the response data specified
-     *
-     * @throws ConnectionException if a connection error occurs.
-     * @throws Throwable in case of other errors.
+     * @throws ConnectionException
+     * @throws Throwable
      */
     public function post(): Collection
     {
         $this->darajaClient = new DarajaClient;
-        $this->payload = collect();
+        $this->payload = new Collection;
         $this->loadDriver();
 
         $this->preload();
@@ -59,8 +57,6 @@ trait API
     abstract protected function fillPayload(): void;
 
     /**
-     * Generates and adds the password to the payload.
-     *
      * @throws Throwable
      */
     protected function password(): void
@@ -81,47 +77,49 @@ trait API
     }
 
     /**
-     * Sends the request to the Mpesa API endpoint using the loaded payload.
+     * @return Collection<array-key, mixed>
      *
-     * @return Collection containing the response data.
-     *
-     * @throws Throwable if an error occurs during the request.
-     * @throws ConnectionException if a connection error occurs.
+     * @throws Throwable
+     * @throws ConnectionException
      */
     protected function postRequest(): Collection
     {
         return $this->darajaClient->driver($this->driverKey)
-            ->payload($this->payload->collapse()->toArray())
+            ->payload($this->fields())
             ->useConsumerKeyPair($this->useConsumerKeyPair)
             ->endpoint($this->endpoint())
             ->initiate();
     }
 
     /**
-     * Generates and adds the security credential to the payload.
-     *
      * @throws Throwable
      */
     protected function securityCredential(): void
     {
-        $credential = (new SecurityCredential)->driver($this->driverKey);
-        $this->payload->push(['SecurityCredential' => $credential->generate()]);
+        $this->payload->push(['SecurityCredential' => (new SecurityCredential)->driver($this->driverKey)->generate()]);
     }
 
+    /**
+     * @param  list<string>  $keys
+     *
+     * @throws Throwable
+     */
     protected function validatePayload(array $keys): void
     {
-        collect($keys)->each(
-            /**
-             * @throws Throwable
-             */
-            function ($key): void {
-                $payload = $this->payload->collapse();
-                $value = $payload->get($key);
-                $key = str_replace('_', ' ', Str::snake($key));
+        $payload = $this->fields();
 
-                $message = Str::title($key) . $this->base;
-                throw_if(blank($value), new InvalidArgumentException($message));
-            }
-        );
+        foreach ($keys as $key) {
+            $name = Str::title(str_replace('_', ' ', Str::snake($key)));
+
+            throw_if(blank($payload[$key] ?? null), new InvalidArgumentException($name . $this->base));
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function fields(): array
+    {
+        return array_merge(...$this->payload->all());
     }
 }

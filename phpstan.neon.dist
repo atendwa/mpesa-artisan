@@ -1,29 +1,10 @@
 includes:
-    - phpstan-baseline.neon
+    - vendor/larastan/larastan/extension.neon
+    - vendor/heyosseus/phpstan-sloppy/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
 
 parameters:
-    paths:
-        - src/
-        - tests
-
-    # Level 9 is the highest level
     level: max
-    reportUnmatchedIgnoredErrors: false
-
-    ignoreErrors:
-        - '#Function .*\(.*\) has parameter \$.* with generic class .* but does not specify its types: .*#'
-        - '#Method .*::.*\(\) has parameter \$.* with generic class .* but does not specify its types: .*#'
-        - '#Function .*\(.*\) has parameter \$.* with no value type specified in iterable type array#'
-        - '#Method .*::.*\(\) has parameter \$.* with no value type specified in iterable type array#'
-        - '#Method .*::.*\(\) return type with generic class .* does not specify its types: .*#'
-        - '#Function .*\(.*\) return type with generic class .* does not specify its types: .*#'
-        - '#Property .*::\$.* type has no value type specified in iterable type array#'
-        - '#Property .*::\$.* with generic class .* does not specify its types: .*#'
-        - '#Unable to resolve the template type .* in call to function .*#'
-        - '#Property .*::\$.* \(array\) does not accept mixed#'
-#        - '#PHPDoc tag @var#'
-
-#    excludePaths:
-#        - ./*/*/FileToBeExcluded.php
-
-    # checkMissingIterableValueType: false
+    paths:
+        - src
+        - tests

@@ -17,9 +17,17 @@ use Throwable;
 
 class Reversal
 {
-    use Amount, API, CallbackUrl, Initiator, TransactionID;
-    use Occasion, Remarks, ShortCode, TimeoutUrl;
+    use Amount;
+    use API;
+    use CallbackUrl;
+    use Initiator;
+    use Occasion;
+    use Remarks;
+    use ShortCode;
+    use TimeoutUrl;
+    use TransactionID;
 
+    /** @var list<string> */
     protected array $required = [
         'TransactionID', 'ReceiverParty', 'QueueTimeOutURL', 'CommandID',
         'ResultURL', 'RecieverIdentifierType', 'Initiator',

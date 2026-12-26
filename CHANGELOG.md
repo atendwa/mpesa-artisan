@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to `atendwa/mpesa-artisan` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.1.0] - 2026-12-26
+
+### Added
+
+- `mpesa-artisan:install --force`, to replace the config files you have.
+- `b2c()` pays from the payment short code of the driver when you give no `partyA()`.
+
+### Changed
+
+- PHP 8.3 and Laravel 12 or 13 are required, and `composer.json` says so.
+- `mpesa-artisan:install` keeps config files that are there already. It replaced them without asking.
+- A phone number with anything but digits is refused. Only its length was checked.
+
+### Fixed
+
+- `MPESA_DRIVER` is used. Without `driver()`, the driver was always `default`. **If you have it set, check that it names the right driver.**
+- `transaction_status()` sends the type you choose with `msisdn()` or `tillNumber()`. It always sent a short code.
+- `sanitise_phone_number()` takes numbers with `254` further on, such as 0712254678 written as 254712254678.
+- A response code of `00000000`, or the number 0, counts as successful.
+- `query_directory()` finds codes with a dot, such as `400.003.01`. So `errorDefinition` explains them.
+- `business_pay_bill()` and `business_buy_goods()` no longer ask for `requester()`, which Safaricom does not require.
+- The certificates are read from the package itself, so your vendor folder may be anywhere.
+- An initiator password that is too long to encrypt throws an exception that says so.
+- A callback in an unknown form no longer ends in an error.
+
+### Removed
+
+- The setting `sanitise_phone_number`, which nothing read. Call `sanitise_phone_number()` yourself, as before.
+- The models `MpesaTransaction`, `MpesaPayload` and `MpesaResponse`, with their migrations, and the empty `BillManager`. The migrations were never loaded or published, so
+  there were no tables behind them.
+
+## [1.0.2] - 2026-12-26
+
+- The access token is kept for most of its hour (`MPESA_CACHE_TTL`, 3300 seconds), one per driver and key pair. It was fetched again for almost every request.
+- Requests carry the right time. The minutes held the month, and the password could be a second later than the timestamp.
+- `Route::callback()` works without a CSRF token on Laravel 13 too.
+- `b2b_express_checkout()` sends its request; it always stopped at "Request Ref I D field is required".
+- `business_buy_goods()` sends `BusinessBuyGoods`, not `BusinessPayBill`.
+- The address 196.201.213.44 in the whitelist had a space in it. Correct it in a published `config/mpesa.php` as well.
+
+## [1.0.1] - 2026-12-09
+
+- Static analysis of the tests, and `@throws` declared. No change in behaviour.
+
+## [1.0.0] - 2024-06-04
+Initial release of Mpesa Artisan.

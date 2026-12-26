@@ -1,49 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Atendwa\MpesaArtisan\Core;
 
 use Exception;
+use Illuminate\Support\Arr;
 use Throwable;
 
 class ValidateDriver
 {
-    public function index(array $original): void
-    {
-        $keys = [
-            'initiator_name', 'passkey', 'security_credential',
-            'shortcodes', 'key_pairs', 'callbacks',
-        ];
-        $this->validateSegment($original, $keys);
-
-        $keys = ['business', 'payment'];
-        $this->validateSegment($original['shortcodes'], $keys);
-        $this->validateSegment($original['key_pairs'], ['consumer', 'payment']);
-
-        $keys = ['key', 'secret'];
-        $this->validateSegment($original['key_pairs']['consumer'], $keys);
-        $this->validateSegment($original['key_pairs']['payment'], $keys);
-
-        $keys = ['default', 'default_timeout_url'];
-        $this->validateSegment($original['callbacks'], $keys);
-    }
-
-    private function validateSegment(array $driver, array $keys): void
-    {
-        collect($keys)->each(
-            /**
-             * @throws Throwable
-             */
-            fn ($key) => $this->verifyKey($key, $driver)
-        );
-    }
+    private const array KEYS = [
+        'initiator_name', 'passkey', 'security_credential',
+        'shortcodes', 'key_pairs', 'callbacks',
+        'shortcodes.business', 'shortcodes.payment',
+        'key_pairs.consumer.key', 'key_pairs.consumer.secret',
+        'key_pairs.payment.key', 'key_pairs.payment.secret',
+        'callbacks.default', 'callbacks.default_timeout_url',
+    ];
 
     /**
+     * @param  array<array-key, mixed>  $original
+     *
      * @throws Throwable
      */
-    private function verifyKey(string $key, array $driver): void
+    public function index(array $original): void
     {
-        $invalid = ! array_key_exists($key, $driver);
-        $message = 'The mpesa driver is missing the key: ' . $key;
-        throw_if($invalid, new Exception($message));
+        foreach (self::KEYS as $key) {
+            throw_if(! Arr::has($original, $key), new Exception('The mpesa driver is missing the key: ' . $key));
+        }
     }
 }

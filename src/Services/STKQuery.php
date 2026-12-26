@@ -10,8 +10,10 @@ use Throwable;
 
 class STKQuery
 {
-    use API, ShortCode;
+    use API;
+    use ShortCode;
 
+    /** @var list<string> */
     protected array $required = [
         'CheckoutRequestID', 'BusinessShortCode', 'Password', 'Timestamp',
     ];
