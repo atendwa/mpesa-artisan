@@ -1,0 +1,52 @@
+{
+  "a-new-service": {
+    "src/Services/STKQuery.php#STKQuery": {
+      "hash": "216152bf0d643bdd",
+      "code": "class STKQuery\n{\n    use API, ShortCode;\n\n    protected array $required = [\n        'CheckoutRequestID', 'BusinessShortCode', 'Password', 'Timestamp',\n    ];\n\n    protected string $checkoutRequestID = '';\n\n    public function checkoutRequestID(string $value): self\n    {\n        $this->checkoutRequestID = $value;\n\n        return $this;\n    }\n\n    protected function endpoint(): string\n    {\n        return force_string(config('mpesa.endpoints.stk_query'));\n    }\n\n    /**\n     * @throws Throwable\n     */\n    protected function preload(): void\n    {\n        $this->defaultShortCode();\n        $this->timestamp();\n        $this->password();\n    }\n\n    protected function fillPayload(): void\n    {\n        $this->payload->push(['CheckoutRequestID' => $this->checkoutRequestID]);\n        $this->payload->push(['BusinessShortCode' => $this->shortCode]);\n    }\n}"
+    }
+  },
+  "known-problems": {
+    "src/Concerns/Core/Driver.php#Driver.useConsumerKeyPair": {
+      "hash": "4c3ca073f36cd911",
+      "code": "    /**\n     * Set the flag to use the consumer or payment key pair.\n     *\n     * @param  bool  $value  The value to set for using the consumer key pair\n     *\n     * @throws RuntimeException\n     */\n    public function useConsumerKeyPair(bool $value): self\n    {\n        $this->useConsumerKeyPair = $value;\n        Cache::forget(access_token_key());\n\n        return $this;\n    }"
+    },
+    "src/Helpers/core.php#fetch_timestamp": {
+      "hash": "3c4a1879904bf6c4",
+      "code": "    /**\n     * @return string The current timestamp.\n     *\n     * @throws InvalidFormatException\n     */\n    function fetch_timestamp(): string\n    {\n        return Carbon::rawParse('now')->format('YmdHms');\n    }"
+    },
+    "src/Pipes/RemoveCountryCode.php#RemoveCountryCode.handle": {
+      "hash": "ad846361e5094fb0",
+      "code": "    /**\n     * Remove the country code from the phone number if it starts with '254'\n     *\n     * @param  string  $phoneNumber  The phone number to process\n     * @param  Closure  $next  The next closure in the pipeline\n     *\n     * @return string The processed phone number\n     */\n    public function handle(string $phoneNumber, Closure $next): string\n    {\n        $check = Str::startsWith($phoneNumber, '254');\n\n        $phoneNumber = match ($check) {\n            true => str_replace('254', '', $phoneNumber),\n            default => $phoneNumber,\n        };\n\n        return $next($phoneNumber);\n    }"
+    }
+  },
+  "one-payment": {
+    "src/Concerns/Core/API.php#API.post": {
+      "hash": "6488d684e4d2812b",
+      "code": "    /**\n     * Prepares necessary assets & sends a request to the endpoint.\n     *\n     * @return Collection containing the response data specified\n     *\n     * @throws ConnectionException if a connection error occurs.\n     * @throws Throwable in case of other errors.\n     */\n    public function post(): Collection\n    {\n        $this->darajaClient = new DarajaClient;\n        $this->payload = collect();\n        $this->loadDriver();\n\n        $this->preload();\n        $this->fillPayload();\n        $this->validatePayload($this->required);\n\n        return $this->postRequest();\n    }"
+    },
+    "src/Support/ParseResponse.php#ParseResponse.assertSuccess": {
+      "hash": "7b17e83329279a2c",
+      "code": "    private function assertSuccess(): void\n    {\n        $noErrors = ! $this->response->get('hasErrors');\n        $response = $this->response->get('successfulResponse');\n        $result = $this->response->get('successfulResult');\n\n        $success = andCheck($noErrors, boolval($response));\n        $success = andCheck($success, boolval($result));\n\n        $this->response->put('absoluteSuccess', $success);\n    }"
+    }
+  },
+  "shops-and-keys": {
+    "config/mpesa.php": {
+      "hash": "267fa3b2efc660ba",
+      "code": "<?php\n\nreturn [\n    // This determines if the application is in 'sandbox' or 'live' mode\n    'environment' => env('MPESA_ENVIRONMENT', 'sandbox'),\n\n    // These are the base URLs for sandbox and live environments\n    'urls' => [\n        'sandbox' => env('MPESA_SANDBOX_URL', 'https://sandbox.safaricom.co.ke'),\n        'live' => env('MPESA_LIVE_URL', 'https://api.safaricom.co.ke'),\n    ],\n\n    // These are the various API endpoints used in the application\n    'endpoints' => [\n        'access_token' => env('MPESA_ACCESS_TOKEN', 'oauth/v1/generate?grant_type=client_credentials'),\n        'account_balance' => env('MPESA_ACCOUNT_BALANCE_ENDPOINT', 'mpesa/accountbalance/v1/query'),\n        'transaction_status' => env('MPESA_TRANSACTION_STATUS', 'mpesa/transactionstatus/v1/query'),\n        'c2b_register_url' => env('MPESA_C2B_REGISTER_URL_ENDPOINT', 'mpesa/c2b/v2/registerurl'),\n        'business_buy_goods' => env('MPESA_BUSINESS_BUY_GOODS', 'mpesa/b2b/v1/paymentrequest'),\n        'b2b_express_checkout' => env('MPESA_B2B_EXPRESS_ENDPOINT', 'v1/ussdpush/get-msisdn'),\n        'business_pay_bill' => env('MPESA_BUSINESS_PAY_BILL', 'mpesa/b2b/v1/paymentrequest'),\n        'mpesa_express' => env('MPESA_EXPRESS_ENDPOINT', 'mpesa/stkpush/v1/processrequest'),\n        'stk_query' => env('MPESA_EXPRESS_QUERY_ENDPOINT', 'mpesa/stkpushquery/v1/query'),\n        'dynamic_qr' => env('MPESA_DYNAMIC_QR_ENDPOINT', 'mpesa/qrcode/v1/generate'),\n        'tax_remittance' => env('MPESA_TAX_REMITTANCE', 'mpesa/b2b/v1/remittax'),\n        'reversal' => env('MPESA_REVERSAL_ENDPOINT', 'mpesa/reversal/v1/request'),\n        'b2c' => env('MPESA_B2C_ENDPOINT', 'mpesa/b2c/v1/paymentrequest'),\n    ],\n\n    // Contains settings for different MPESA drivers\n    'drivers' => [\n        'default' => [\n            'initiator_name' => env('MPESA_INITIATOR_NAME', ''),\n            'passkey' => env('MPESA_PASSKEY', ''),\n\n            'security_credential' => env('MPESA_SECURITY_CREDENTIAL', ''),\n\n            'shortcodes' => [\n                'business' => env('MPESA_BUSINESS_SHORTCODE', ''),\n                'payment' => env('MPESA_PAYMENT_SHORTCODE', ''),\n            ],\n\n            'key_pairs' => [\n                'consumer' => [\n                    'key' => env('MPESA_CONSUMER_KEY', ''),\n                    'secret' => env('MPESA_CONSUMER_SECRET', ''),\n                ],\n                'payment' => [\n                    'key' => env('MPESA_PAYMENT_CONSUMER_KEY', ''),\n                    'secret' => env('MPESA_PAYMENT_CONSUMER_SECRET', ''),\n                ],\n            ],\n\n            'callbacks' => [\n                'default' => env('MPESA_DEFAULT_CALLBACK', ''),\n                'default_timeout_url' => env('MPESA_DEFAULT_TIMEOUT_URL', ''),\n            ],\n        ],\n    ],\n\n    // Additional configuration settings\n    'configuration' => [\n        'default_driver' => env('MPESA_DRIVER', 'default'),\n        'sanitise_phone_number' => env('SANITISE_PHONE_NUMBER', true),\n        'use_whitelist' => env('USE_IP_WHITELIST', true),\n    ],\n\n    // Cache settings for MPESA responses\n    'cache' => [\n        'enabled' => env('MPESA_CACHE_ENABLED', true),\n        'prefix' => env('MPESA_CACHE_PREFIX', 'mpesa_artisan_cache'),\n    ],\n\n    // List of IPs allowed to access the application\n    'whitelisted_ips' => [\n        '196.201.214.200',\n        '196.201.214.206',\n        '196.201.213.114',\n        '196.201.214.207',\n        '196.201.214.208',\n        '196. 201.213.44',\n        '196.201.212.127',\n        '196.201.212.138',\n        '196.201.212.129',\n        '196.201.212.136',\n        '196.201.212.74',\n        '196.201.212.69',\n    ],\n];"
+    }
+  },
+  "the-answer-comes-later": {
+    "src/Http/Middleware/AllowWhitelistedMpesaIps.php#AllowWhitelistedMpesaIps.handle": {
+      "hash": "30040a63f1384474",
+      "code": "    /**\n     * Handle an incoming request.\n     *\n     * This method checks if the incoming request's IP address is whitelisted.\n     * If whitelisting is disabled or the IP is allowed, it passes the request.\n     * Otherwise, it returns a 403 Unauthorized response.\n     *\n     * @param  Request  $request  The incoming HTTP request.\n     * @param  Closure  $next  The next middleware to call.\n     */\n    public function handle(\n        Request $request,\n        Closure $next\n    ): Response|JsonResponse {\n        $ipWhitelist = app(IPWhitelist::class);\n        $allowed = $ipWhitelist->allows($request->ip() ?? '');\n\n        return match (orCheck($ipWhitelist->disabled(), $allowed)) {\n            false => $ipWhitelist->block(),\n            true => $next($request),\n        };\n    }"
+    },
+    "src/Http/Requests/MpesaCallbackRequest.php#MpesaCallbackRequest.parse": {
+      "hash": "eb1469892880e808",
+      "code": "    /**\n     * Parses the response into a Collection\n     *\n     * @return Collection The parsed response\n     */\n    private function parse(): Collection\n    {\n        $response = (array) json_decode($this->getContent(), true);\n\n        $response = match (array_key_exists('Body', $response)) {\n            true => $response['Body']['stkCallback'],\n            default => $response,\n        };\n\n        $response = match (array_key_exists('Result', $response)) {\n            true => $response['Result'],\n            default => $response,\n        };\n\n        return format_response_keys(collect($response));\n    }"
+    },
+    "src/MpesaArtisanServiceProvider.php#MpesaArtisanServiceProvider.boot": {
+      "hash": "d913bf4997ac26e0",
+      "code": "    /**\n     * @throws RuntimeException\n     */\n    public function boot(): void\n    {\n        //        $this->loadMigrationsFrom(__DIR__ . '/database/migrations');\n\n        app(Router::class)->aliasMiddleware(\n            'mpesa-whitelist',\n            AllowWhitelistedMpesaIps::class\n        );\n\n        Route::macro('callback', fn ($uri, $action) => Route::post($uri, $action)\n            ->middleware('mpesa-whitelist')\n            ->withoutMiddleware([VerifyCsrfToken::class]));\n\n        match ($this->app->runningInConsole()) {\n            true => $this->registerConsoleAssets(),\n            default => null,\n        };\n    }"
+    }
+  }
+}

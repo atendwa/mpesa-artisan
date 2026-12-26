@@ -1,0 +1,13 @@
+{
+  "title": "Mpesa Artisan documentation",
+  "slug": "mpesa-artisan",
+  "mode": "documentation",
+  "summary": "How the package talks to M-Pesa, and what does not do what its name says.",
+  "color": "teal",
+  "source": ["src", "config", "database", "tests", "composer.json", "readme.md", "todo.md"],
+  "reader_knows": ["laravel"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "one-payment", "the-answer-comes-later"] },
+    { "title": "Before you change something", "chapters": ["shops-and-keys", "known-problems", "a-new-service"] }
+  ]
+}
