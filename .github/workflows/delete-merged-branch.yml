@@ -1,0 +1,36 @@
+name: Delete merged branch
+
+# Not GitHub's own "automatically delete head branches": that would also delete a long-lived branch that is merged into another.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete:
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(fromJSON('["develop", "staging", "production", "main"]'), github.head_ref)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Delete it, unless it has newer commits or another open PR needs it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          MERGED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tip=$(git ls-remote "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git" "refs/heads/$BRANCH" | cut -f1)
+          [ -n "$tip" ] || { echo "Already deleted."; exit 0; }
+          [ "$tip" = "$MERGED" ] || { echo "Kept: it has commits that were not merged."; exit 0; }
+          open=$(gh pr list --state open --limit 1000 --json baseRefName,headRefName \
+            --jq '[.[] | select(.baseRefName == env.BRANCH or .headRefName == env.BRANCH)] | length')
+          [ "$open" = 0 ] || { echo "Kept: another open pull request uses it."; exit 0; }
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH"
+          echo "Deleted $BRANCH."
