@@ -1,8 +1,6 @@
 name: Supply chain
 
 on:
-  push:
-    branches: ['develop', 'main']
   pull_request:
   schedule:
     - cron: '17 4 * * 1'
