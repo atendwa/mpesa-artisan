@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Atendwa\MpesaArtisan\Support\ParseResponse;
 use Atendwa\MpesaArtisan\Support\SanitisePhoneNumber;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 if (! function_exists('default_mpesa_driver')) {
@@ -50,6 +52,24 @@ if (! function_exists('fetch_base_url')) {
         };
 
         return force_string($url);
+    }
+}
+
+if (! function_exists('mpesa_seconds')) {
+    function mpesa_seconds(string $key, int $default): int
+    {
+        $seconds = config("mpesa.http.{$key}");
+
+        return is_numeric($seconds) && $seconds >= 1 ? (int) $seconds : $default;
+    }
+}
+
+if (! function_exists('daraja_request')) {
+    function daraja_request(): PendingRequest
+    {
+        return Http::baseUrl(fetch_base_url())
+            ->connectTimeout(mpesa_seconds('connect_timeout', 10))
+            ->timeout(mpesa_seconds('timeout', 30));
     }
 }
 

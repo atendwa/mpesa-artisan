@@ -28,6 +28,18 @@ it('reuses a token until it is close to its end', function (): void {
     expect(token())->toBe('token-2');
 });
 
+it('keeps a token as long as the settings say, and 55 minutes when they say nothing', function (mixed $setting, int $seconds): void {
+    config(['mpesa.cache.ttl' => $setting]);
+    $this->freezeSecond();
+    token();
+
+    $this->travel($seconds - 1)->seconds();
+    expect(token())->toBe('token-1');
+
+    $this->travel(1)->seconds();
+    expect(token())->toBe('token-2');
+})->with(['as set' => ['60', 60], 'not a number' => [null, 3300]]);
+
 it('keeps a token for each driver and pair of keys', function (): void {
     expect(token())->toBe('token-1')
         ->and(token(useConsumerKeyPair: false))->toBe('token-2')

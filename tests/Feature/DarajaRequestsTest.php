@@ -5,9 +5,11 @@ declare(strict_types=1);
 use Atendwa\MpesaArtisan\Facades\Daraja;
 use Atendwa\MpesaArtisan\Services\STK;
 use Atendwa\MpesaArtisan\Tests\TestCase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 
 it('sends what Daraja asks for', function (Closure $send, string $endpoint, array $fields): void {
@@ -59,9 +61,9 @@ it('sends what Daraja asks for', function (Closure $send, string $endpoint, arra
         ['CommandID' => 'TransactionReversal', 'TransactionID' => 'ABC', 'ReceiverParty' => '600000', 'RecieverIdentifierType' => '11', 'Remarks' => 'Wrong'],
     ],
     'transaction status' => [
-        fn (): Collection => transaction_status()->partyA('600000')->originatorConversationID('AG_1')->timeoutUrl('https://t.test')->post(),
+        fn (): Collection => transaction_status()->partyA('600000')->transactionID('OEI2AK4Q16')->originatorConversationID('AG_1')->timeoutUrl('https://t.test')->post(),
         'mpesa/transactionstatus/v1/query',
-        ['CommandID' => 'TransactionStatusQuery', 'IdentifierType' => '4', 'OriginatorConversationID' => 'AG_1', 'QueueTimeOutURL' => 'https://t.test'],
+        ['CommandID' => 'TransactionStatusQuery', 'IdentifierType' => '4', 'TransactionID' => 'OEI2AK4Q16', 'OriginatorConversationID' => 'AG_1', 'QueueTimeOutURL' => 'https://t.test'],
     ],
     'tax' => [
         fn (): Collection => tax_remittance()->partyA('600000')->partyB('572572')->amount(5)->reference('PRN')->post(),
@@ -91,7 +93,7 @@ it('sends what Daraja asks for', function (Closure $send, string $endpoint, arra
 ]);
 
 it('sends the time of an STK push, the same as in its password', function (): void {
-    Carbon::setTestNow('2026-03-04 05:47:09');
+    $this->travelTo('2026-03-04 05:47:09');
 
     stk_query()->checkoutRequestID('ws_1')->post();
 
@@ -106,19 +108,19 @@ it('sends the kind that was chosen', function (string $field, string $value, Clo
 
     expect(TestCase::sent()[$field])->toBe($value);
 })->with([
-    ['TrxCode', 'BG', fn (): Collection => dynamic_qr()->buyGoods()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
-    ['TrxCode', 'WA', fn (): Collection => dynamic_qr()->withdrawFromAgent()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
-    ['TrxCode', 'PB', fn (): Collection => dynamic_qr()->paybill()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
-    ['TrxCode', 'SM', fn (): Collection => dynamic_qr()->sendMoney()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
-    ['TrxCode', 'SB', fn (): Collection => dynamic_qr()->sendToBusiness()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
-    ['CommandID', 'BusinessPayment', fn (): Collection => b2c()->businessPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
-    ['CommandID', 'PromotionPayment', fn (): Collection => b2c()->promotionPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
-    ['CommandID', 'SalaryPayment', fn (): Collection => b2c()->salaryPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
-    ['ResponseType', 'Completed', fn (): Collection => register_c2b_urls()->completed()->confirmationUrl('a')->validationUrl('b')->post()],
-    ['IdentifierType', '1', fn (): Collection => transaction_status()->msisdn()->partyA('1')->post()],
-    ['IdentifierType', '2', fn (): Collection => transaction_status()->tillNumber()->partyA('1')->post()],
-    ['IdentifierType', '4', fn (): Collection => transaction_status()->organisationShortCode()->partyA('1')->post()],
-    ['IdentifierType', '2', fn (): Collection => account_balance()->tillNumber()->partyA('1')->post()],
+    'QR code for a till' => ['TrxCode', 'BG', fn (): Collection => dynamic_qr()->buyGoods()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    'QR code for an agent' => ['TrxCode', 'WA', fn (): Collection => dynamic_qr()->withdrawFromAgent()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    'QR code for a pay bill' => ['TrxCode', 'PB', fn (): Collection => dynamic_qr()->paybill()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    'QR code to send money' => ['TrxCode', 'SM', fn (): Collection => dynamic_qr()->sendMoney()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    'QR code for a business' => ['TrxCode', 'SB', fn (): Collection => dynamic_qr()->sendToBusiness()->merchantName('S')->reference('r')->amount(1)->creditPartyIdentifier('1')->post()],
+    'B2C payment' => ['CommandID', 'BusinessPayment', fn (): Collection => b2c()->businessPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    'B2C promotion' => ['CommandID', 'PromotionPayment', fn (): Collection => b2c()->promotionPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    'B2C salary' => ['CommandID', 'SalaryPayment', fn (): Collection => b2c()->salaryPayment()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    'C2B completed' => ['ResponseType', 'Completed', fn (): Collection => register_c2b_urls()->completed()->confirmationUrl('a')->validationUrl('b')->post()],
+    'status of a phone number' => ['IdentifierType', '1', fn (): Collection => transaction_status()->msisdn()->partyA('1')->post()],
+    'status of a till' => ['IdentifierType', '2', fn (): Collection => transaction_status()->tillNumber()->partyA('1')->post()],
+    'status of a short code' => ['IdentifierType', '4', fn (): Collection => transaction_status()->organisationShortCode()->partyA('1')->post()],
+    'balance of a till' => ['IdentifierType', '2', fn (): Collection => account_balance()->tillNumber()->partyA('1')->post()],
 ]);
 
 it('leaves the customer out of a payment between businesses that has none', function (): void {
@@ -133,16 +135,78 @@ it('sends nothing when a required field is empty', function (): void {
     Http::assertNothingSent();
 });
 
-it('encrypts the password of the initiator with the certificate of the environment', function (string $environment, string $host): void {
+it('encrypts the password of the initiator with the certificate of the environment', function (string $environment, string $host, string $certificate): void {
+    config(['mpesa.environment' => $environment]);
+    $key = openssl_pkey_new(['private_key_bits' => 2048]) ?: throw new RuntimeException('No key could be made.');
+    File::partialMock()->shouldReceive('get')->once()
+        ->withArgs(fn (string $path): bool => basename($path) === $certificate)
+        ->andReturn(Arr::string((array) openssl_pkey_get_details($key), 'key'));
+
+    reversal()->receiverParty('1')->transactionID('ABC')->amount(5)->post();
+
+    openssl_private_decrypt((string) base64_decode(force_string(TestCase::sent()['SecurityCredential']), true), $password, $key);
+
+    expect(parse_url(TestCase::lastRequest()->url(), PHP_URL_HOST))->toBe($host)
+        ->and($password)->toBe('default-credential');
+})->with([
+    'sandbox' => ['sandbox', 'sandbox.safaricom.co.ke', 'sandbox.cert'],
+    'live' => ['live', 'api.safaricom.co.ke', 'live.cert'],
+]);
+
+it('accepts the certificates of Safaricom', function (string $environment): void {
     config(['mpesa.environment' => $environment]);
 
     reversal()->receiverParty('1')->transactionID('ABC')->amount(5)->post();
 
-    $credential = TestCase::sent()['SecurityCredential'];
+    expect(mb_strlen((string) base64_decode(force_string(TestCase::sent()['SecurityCredential']), true), '8bit'))->toBe(256);
+})->with(['sandbox', 'live']);
 
-    expect(str_starts_with(TestCase::lastRequest()->url(), $host))->toBeTrue()
-        ->and(is_string($credential) ? mb_strlen((string) base64_decode($credential, true), '8bit') : 0)->toBe(256);
-})->with([['sandbox', 'https://sandbox.safaricom.co.ke/'], ['live', 'https://api.safaricom.co.ke/']]);
+it('sends the password of the initiator with every request that moves money or asks about it', function (Closure $send): void {
+    $send();
+
+    expect(TestCase::sent())->toHaveKey('SecurityCredential');
+})->with([
+    'B2C' => [fn (): Collection => b2c()->partyB('2')->amount(1)->remarks('r')->occasion('o')->post()],
+    'tax' => [fn (): Collection => tax_remittance()->partyA('1')->partyB('2')->amount(1)->reference('r')->post()],
+    'pay bill between businesses' => [fn (): Collection => business_pay_bill()->partyA('1')->partyB('2')->amount(1)->reference('r')->post()],
+    'buy goods between businesses' => [fn (): Collection => business_buy_goods()->partyA('1')->partyB('2')->amount(1)->reference('r')->post()],
+    'transaction status' => [fn (): Collection => transaction_status()->partyA('1')->post()],
+    'account balance' => [fn (): Collection => account_balance()->partyA('1')->post()],
+]);
+
+it('waits a limited time for an answer', function (mixed $setting, int $connect, int $answer): void {
+    config(['mpesa.http' => ['connect_timeout' => $setting, 'timeout' => $setting]]);
+
+    expect(daraja_request()->getOptions())->toMatchArray(['connect_timeout' => $connect, 'timeout' => $answer]);
+})->with([
+    'as set' => ['1', 1, 1],
+    'zero, which would wait for ever' => ['0', 10, 30],
+    'less than a second' => ['0.5', 10, 30],
+    'not set' => [null, 10, 30],
+]);
+
+it('says so when M-Pesa answers with an error page', function (): void {
+    Http::swap(new Factory);
+    Http::fake(['*oauth*' => Http::response(['access_token' => 'token']), '*' => Http::response('<html>Bad Gateway</html>', 502)]);
+
+    expect(stk_query()->checkoutRequestID('ws_1')->post()->all())->toMatchArray([
+        'hasErrors' => true,
+        'errorCode' => '502',
+        'errorMessage' => 'M-Pesa answered with status 502.',
+        'absoluteSuccess' => false,
+    ]);
+});
+
+it('keeps the reason M-Pesa gives for a refusal', function (): void {
+    Http::swap(new Factory);
+    Http::fake([
+        '*oauth*' => Http::response(['access_token' => 'token']),
+        '*' => Http::response(['errorCode' => '404.001.03', 'errorMessage' => 'Invalid Access Token'], 404),
+    ]);
+
+    expect(stk_query()->checkoutRequestID('ws_1')->post()->all())
+        ->toMatchArray(['hasErrors' => true, 'errorCode' => '404.001.03', 'errorMessage' => 'Invalid Access Token']);
+});
 
 it('says so when the password of the initiator is missing', function (): void {
     config(['mpesa.drivers.default.security_credential' => '']);

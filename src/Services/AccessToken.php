@@ -8,7 +8,6 @@ use Atendwa\MpesaArtisan\Concerns\Core\Driver;
 use Atendwa\MpesaArtisan\Support\API\Credentials;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
@@ -38,8 +37,8 @@ class AccessToken
 
         [$key, $secret] = $credentials->generate();
 
-        return force_string(Http::withBasicAuth($key, $secret)
-            ->baseUrl(fetch_base_url())
+        return force_string(daraja_request()
+            ->withBasicAuth($key, $secret)
             ->get(force_string(config('mpesa.endpoints.access_token')))
             ->collect()
             ->get('access_token'));
