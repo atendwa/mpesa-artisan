@@ -1,8 +1,6 @@
 name: Quality
 
 on:
-  push:
-    branches: ['develop', 'main']
   pull_request:
 
 concurrency:
