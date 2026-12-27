@@ -61,6 +61,11 @@ return [
         'use_whitelist' => env('USE_IP_WHITELIST', true),
     ],
 
+    'http' => [
+        'connect_timeout' => env('MPESA_CONNECT_TIMEOUT', 10),
+        'timeout' => env('MPESA_TIMEOUT', 30),
+    ],
+
     'cache' => [
         'enabled' => env('MPESA_CACHE_ENABLED', true),
         'prefix' => env('MPESA_CACHE_PREFIX', 'mpesa_artisan_cache'),
