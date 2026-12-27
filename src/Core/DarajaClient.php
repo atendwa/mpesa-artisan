@@ -8,7 +8,6 @@ use Atendwa\MpesaArtisan\Concerns\Core\Driver;
 use Atendwa\MpesaArtisan\Services\AccessToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class DarajaClient
@@ -52,11 +51,20 @@ class DarajaClient
      */
     public function initiate(): Collection
     {
-        return parse_response(Http::withToken($this->fetchToken())
-            ->baseUrl(fetch_base_url())
+        $response = daraja_request()
+            ->withToken($this->fetchToken())
             ->acceptJson()
-            ->post($this->endpoint, $this->payload)
-            ->collect());
+            ->post($this->endpoint, $this->payload);
+        $answer = $response->collect();
+
+        if ($response->failed() && ! $answer->has('errorMessage')) {
+            $answer = $answer->merge([
+                'errorCode' => (string) $response->status(),
+                'errorMessage' => "M-Pesa answered with status {$response->status()}.",
+            ]);
+        }
+
+        return parse_response($answer);
     }
 
     /**

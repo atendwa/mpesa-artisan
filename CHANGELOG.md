@@ -2,6 +2,16 @@
 
 All notable changes to `atendwa/mpesa-artisan` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+- `MPESA_CONNECT_TIMEOUT` and `MPESA_TIMEOUT` set how long to wait for Safaricom: 10 and 30 seconds, as before.
+
+### Fixed
+
+- An error page from Safaricom gives `hasErrors`, with the HTTP status as `errorCode`. It came back without any error before.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added

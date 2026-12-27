@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +35,7 @@ it('writes a callback to the log', function (): void {
 
     MpesaCallbackRequest::create('/', 'POST', content: '{"TransID":"ABC"}')->log();
 
-    $log->shouldHaveReceived('info')->once();
+    $log->shouldHaveReceived('info')->once()->withArgs(fn (Collection $line): bool => $line->all() === ['transID' => 'ABC']);
 });
 
 it('lets only Safaricom call, unless that check is off', function (): void {

@@ -70,6 +70,7 @@ MPESA_PAYMENT_SHORTCODE=
 | `MPESA_DRIVER` | `default` | the driver used when you name none |
 | `USE_IP_WHITELIST` | `true` | whether callbacks are only taken from the addresses in `whitelisted_ips` |
 | `MPESA_CACHE_ENABLED`, `MPESA_CACHE_TTL` | `true`, `3300` | whether, and for how many seconds, an access token is kept. Safaricom's own limit is 3600 |
+| `MPESA_CONNECT_TIMEOUT`, `MPESA_TIMEOUT` | `10`, `30` | seconds to wait for a connection, and for the answer |
 
 Addresses of the API are under `endpoints` in the config. Change one to use another version of it.
 
@@ -127,6 +128,9 @@ business_pay_bill()->requester($phone); // the customer you pay for, if there is
 | `successfulResult` | the payment itself succeeded. Only in answers that hold a result, such as that of `stk_query()` |
 | `absoluteSuccess` | both |
 | `hasErrors`, `errorDefinition` | whether it was refused, with the `cause` and a `solution` from `config/directory.php` |
+
+When Safaricom sends an error page instead of an answer, `hasErrors` is true and `errorCode` is the HTTP status. When it does not answer in time, a
+`ConnectionException` is thrown. In both cases the payment may still have gone through: ask with `transaction_status()` before you send it again.
 
 `query_directory('1032')` explains a code by itself.
 
