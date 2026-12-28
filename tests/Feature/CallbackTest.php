@@ -27,6 +27,14 @@ it('reads a callback without its wrapping', function (array $body, bool $isSucce
     'cancelled' => [['Body' => ['stkCallback' => ['ResultCode' => 1032]]], false, ['resultCode' => 1032]],
     'B2C' => [['Result' => ['ResultCode' => '0', 'TransactionID' => 'ABC']], true, ['resultCode' => '0', 'transactionID' => 'ABC']],
     'C2B' => [['TransID' => 'ABC'], false, ['transID' => 'ABC']],
+    'standing order' => [
+        ['responseHeader' => ['responseCode' => '0'], 'responseBody' => ['responseData' => [['name' => 'TransactionID', 'value' => 'SC1'], ['name' => 'Msisdn', 'value' => '*********149']]]],
+        true, ['responseCode' => '0', 'transactionID' => 'SC1', 'msisdn' => '*********149', 'resultCode' => '0'],
+    ],
+    'standing order, refused' => [
+        ['ResponseHeader' => ['responseCode' => '1037'], 'ResponseBody' => ['ResponseData' => [['Name' => 'Status', 'Value' => 'ERROR']]]],
+        false, ['responseCode' => '1037', 'status' => 'ERROR', 'resultCode' => '1037'],
+    ],
     'something else' => [['Body' => ['nothing']], false, ['body' => ['nothing']]],
 ]);
 

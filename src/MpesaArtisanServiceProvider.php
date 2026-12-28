@@ -15,6 +15,8 @@ use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
@@ -48,6 +50,7 @@ class MpesaArtisanServiceProvider extends ServiceProvider
         $directoryPath = __DIR__ . '/../config/directory.php';
         $this->mergeConfigFrom($directoryPath, 'directory');
         $this->mergeConfigFrom(__DIR__ . '/../config/mpesa.php', 'mpesa');
+        $this->addMissingEndpoints();
 
         app()->singleton(
             SanitisePhoneNumber::class,
@@ -60,6 +63,17 @@ class MpesaArtisanServiceProvider extends ServiceProvider
 
         $loader = AliasLoader::getInstance();
         $loader->alias('Daraja', Daraja::class);
+    }
+
+    private function addMissingEndpoints(): void
+    {
+        if ($this->app->configurationIsCached()) {
+            return;
+        }
+
+        $defaults = Arr::array((array) require __DIR__ . '/../config/mpesa.php', 'endpoints');
+
+        Config::set('mpesa.endpoints', [...$defaults, ...(array) Config::get('mpesa.endpoints')]);
     }
 
     private function registerConsoleAssets(): void

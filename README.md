@@ -7,7 +7,7 @@
 [![Tests](https://github.com/atendwa/mpesa-artisan/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/atendwa/mpesa-artisan/actions/workflows/tests.yml)
 [![Quality](https://github.com/atendwa/mpesa-artisan/actions/workflows/quality.yml/badge.svg?branch=develop)](https://github.com/atendwa/mpesa-artisan/actions/workflows/quality.yml)
 
-M-Pesa for Laravel: STK push, C2B, B2C, B2B, reversals, balances and callbacks through the Daraja API of Safaricom.
+M-Pesa for Laravel: STK push, C2B, B2C, B2B, standing orders, invoices, reversals, balances and callbacks through the Daraja API of Safaricom.
 
 ```php
 $answer = stk()
@@ -72,7 +72,7 @@ MPESA_PAYMENT_SHORTCODE=
 | `MPESA_CACHE_ENABLED`, `MPESA_CACHE_TTL` | `true`, `3300` | whether, and for how many seconds, an access token is kept. Safaricom's own limit is 3600 |
 | `MPESA_CONNECT_TIMEOUT`, `MPESA_TIMEOUT` | `10`, `30` | seconds to wait for a connection, and for the answer |
 
-Addresses of the API are under `endpoints` in the config. Change one to use another version of it.
+Addresses of the API are under `endpoints` in the config. Change one to use another version of it. One that is missing from your copy keeps its default.
 
 ### Several businesses
 
@@ -103,6 +103,9 @@ Each service has a function, and a method on the `Daraja` facade: `stk()` is `Da
 | `account_balance()` | asks for the balance of a short code | `partyA` |
 | `reversal()` | gives a payment back | `transactionID`, `receiverParty`, `amount` |
 | `dynamic_qr()` | makes a QR code to pay with | `merchantName`, `reference`, `amount`, `creditPartyIdentifier` |
+| `b2c_top_up()` | moves money to the short code you pay customers from | `partyA`, `partyB`, `amount`, `reference` |
+| `standing_order()` | asks a customer to pay regularly (Ratiba) | `name`, `phoneNumber`, `amount`, `reference`, `description`, `between` |
+| `bonga()` | asks a customer to pay with Bonga points | `phoneNumber`, `amount`, `reference` |
 
 End with `post()`. When something required is empty, it throws an `InvalidArgumentException` and sends nothing. The rest has a default you can replace: `callbackUrl`,
 `timeoutUrl`, `initiator`, `remarks`, `occasion`, `shortCode`.
@@ -116,7 +119,37 @@ dynamic_qr()->paybill();                // or withdrawFromAgent(), sendMoney(), 
 register_c2b_urls()->cancelled();       // when your validation address does not answer; completed() is the default
 transaction_status()->tillNumber();     // what partyA is: msisdn() or organisationShortCode(), the default
 business_pay_bill()->requester($phone); // the customer you pay for, if there is one
+b2c()->pochi();                         // to a Pochi la Biashara account
+standing_order()->every(Frequency::Weekly)->buyGoods(); // payBill() and Frequency::Monthly are the defaults
 ```
+
+`b2c()->originatorConversationID($id)` sends an id of your own, so that Safaricom refuses the same payment twice. Version 3 of B2C asks for one: set
+`MPESA_B2C_ENDPOINT=mpesa/b2c/v3/paymentrequest`. A payment to Pochi gets a new id when you give none.
+
+### Questions, invoices and past payments
+
+These send at once, without `post()`:
+
+```php
+bonga()->points(100);                                  // how many points an amount costs
+
+mpesa_lookup()->business('600000');                    // its name; call tillNumber() first for a till
+mpesa_lookup()->customer($phone);                      // the name, partly hidden
+mpesa_lookup()->idNumber($phone, $idNumber);           // status is 'true' when they belong together
+mpesa_lookup()->simSwap($phone);                       // lastSwapDate
+mpesa_lookup()->registrationDate($phone);              // msisdnRegistrationDate
+
+pull_transactions()->register('0722000000');           // once for each short code
+pull_transactions()->between(now()->subDay(), now(), offset: 0); // payments you may have missed, in response.0
+
+bill_manager()->optIn('shop@example.com', '0722000000'); // once for each short code
+bill_manager()->invoice($invoice);                     // or several: invoice($first, $second)
+bill_manager()->cancel('INV-1');                       // or several
+bill_manager()->reconcile($payment);
+```
+
+An invoice is an array with the names Safaricom uses: `externalReference`, `billedFullName`, `billedPhoneNumber`, `billedPeriod`, `invoiceName`, `dueDate`,
+`accountReference`, `amount`, and `invoiceItems` if you want. Safaricom must turn most of these services on for your short code first.
 
 ### The answer
 
@@ -124,7 +157,7 @@ business_pay_bill()->requester($phone); // the customer you pay for, if there is
 
 | Key | Meaning |
 |---|---|
-| `successfulResponse` | the request was accepted. **Nobody has paid yet** |
+| `successfulResponse` | the request was accepted. **Nobody has paid yet**. False too when nothing was found, or an ID does not match |
 | `successfulResult` | the payment itself succeeded. Only in answers that hold a result, such as that of `stk_query()` |
 | `absoluteSuccess` | both |
 | `hasErrors`, `errorDefinition` | whether it was refused, with the `cause` and a `solution` from `config/directory.php` |
@@ -152,6 +185,9 @@ public function store(MpesaCallbackRequest $request)
 }
 ```
 
+Two callbacks are different. One about a standing order says that the customer agreed, not that anything was paid. One about an invoice, or a payment straight to your
+pay bill, is only sent when somebody paid: it holds no result, so `successful()` is false.
+
 Compare the amount with what you asked for, and expect the same callback twice. The address is the only proof of who calls, so behind a proxy, trust only your own.
 
 ### Phone numbers and balances
@@ -171,23 +207,23 @@ For an endpoint the package does not have, write a class with the `API` trait. I
 use Atendwa\MpesaArtisan\Concerns\Core\API;
 use Atendwa\MpesaArtisan\Concerns\Utilities\Reference;
 
-class Invoice
+class Refund
 {
     use API;
     use Reference;
 
-    protected array $required = ['invoiceName'];
+    protected array $required = ['refundReference'];
 
     protected function endpoint(): string
     {
-        return 'v1/billmanager-invoice/single-invoicing';
+        return 'v1/refunds/request';
     }
 
     protected function preload(): void {}
 
     protected function fillPayload(): void
     {
-        $this->payload->push(['invoiceName' => $this->reference]);
+        $this->payload->push(['refundReference' => $this->reference]);
     }
 }
 ```

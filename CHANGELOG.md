@@ -2,6 +2,21 @@
 
 All notable changes to `atendwa/mpesa-artisan` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-29
+
+### Added
+
+- `b2c()->pochi()` pays a Pochi la Biashara account, and `b2c()->originatorConversationID()` sends an id of your own.
+- `b2c_top_up()`, `standing_order()` for Ratiba and `bonga()` for Lipa na Bonga.
+- `pull_transactions()` for payments you may have missed, and `bill_manager()` for invoices.
+- `mpesa_lookup()`: the name of a business or customer, whether an ID number belongs to a phone number, its last SIM swap and its registration date.
+- A callback about a standing order is read like the others.
+
+### Fixed
+
+- `successfulResponse` is now there after `b2b_express_checkout()`, and true for a QR code whose response code starts with `AG_`.
+- An endpoint that is missing from your published `config/mpesa.php` keeps its default.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added

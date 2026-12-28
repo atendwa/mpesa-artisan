@@ -1,6 +1,6 @@
 {
     "name": "atendwa/mpesa-artisan",
-    "description": "M-Pesa for Laravel: STK push, C2B, B2C, B2B, reversals, balances and callbacks through the Daraja API of Safaricom.",
+    "description": "M-Pesa for Laravel: STK push, C2B, B2C, B2B, standing orders, invoices, reversals, balances and callbacks through the Daraja API of Safaricom.",
     "type": "library",
     "keywords": [
         "laravel",

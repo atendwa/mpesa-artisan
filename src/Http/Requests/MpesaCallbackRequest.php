@@ -45,6 +45,10 @@ class MpesaCallbackRequest extends FormRequest
         $body = (array) json_decode($this->getContent(), true);
         $result = data_get($body, 'Body.stkCallback') ?? data_get($body, 'Result') ?? $body;
 
-        return format_response_keys(collect((array) $result));
+        $response = flatten_response(collect((array) $result));
+
+        return $response->has('responseCode') && ! $response->has('resultCode')
+            ? $response->put('resultCode', $response->get('responseCode'))
+            : $response;
     }
 }
