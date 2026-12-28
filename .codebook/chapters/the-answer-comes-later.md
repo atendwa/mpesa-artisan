@@ -14,6 +14,9 @@ focus: Result
 Safaricom sends the result to the address in the request. The STK push and the other services wrap it differently. This class removes the wrapping, so
 that `successful()` and `fetchResponse()` work for both.
 
+Two are different. A standing order answers when the customer **agrees** to it: nothing is paid yet. A payment for an invoice, or straight to your pay bill, holds no
+result at all, because it is only sent when somebody paid. There `successful()` is false.
+
 It checks nothing else: no field is required, and nobody compares the amount with what was asked. The application must do that, and must expect the
 same callback twice.
 

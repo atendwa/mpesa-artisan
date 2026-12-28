@@ -17,7 +17,7 @@ class DarajaClient
     private string $endpoint;
 
     /**
-     * @var array<string, mixed>
+     * @var array<string, mixed>|list<array<string, mixed>>
      */
     private array $payload;
 
@@ -32,7 +32,7 @@ class DarajaClient
     }
 
     /**
-     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>|list<array<string, mixed>>  $payload
      *
      * @return $this
      */

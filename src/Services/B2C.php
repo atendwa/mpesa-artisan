@@ -14,6 +14,7 @@ use Atendwa\MpesaArtisan\Concerns\Utilities\PartyB;
 use Atendwa\MpesaArtisan\Concerns\Utilities\Remarks;
 use Atendwa\MpesaArtisan\Concerns\Utilities\ShortCode;
 use Atendwa\MpesaArtisan\Concerns\Utilities\TimeoutUrl;
+use Illuminate\Support\Str;
 use Throwable;
 
 class B2C
@@ -37,6 +38,8 @@ class B2C
 
     private string $type = 'BusinessPayment';
 
+    private string $originatorConversationID = '';
+
     public function businessPayment(): self
     {
         $this->type = 'BusinessPayment';
@@ -58,9 +61,23 @@ class B2C
         return $this;
     }
 
+    public function pochi(): self
+    {
+        $this->type = 'BusinessPayToPochi';
+
+        return $this;
+    }
+
+    public function originatorConversationID(string $value): self
+    {
+        $this->originatorConversationID = $value;
+
+        return $this;
+    }
+
     protected function endpoint(): string
     {
-        return force_string(config('mpesa.endpoints.b2c'));
+        return force_string(config('mpesa.endpoints.' . ($this->isPochi() ? 'b2c_pochi' : 'b2c')));
     }
 
     /**
@@ -87,5 +104,14 @@ class B2C
         $this->payload->push(['Amount' => $this->amount]);
         $this->payload->push(['PartyA' => filled($this->partyA) ? $this->partyA : $this->shortCode]);
         $this->payload->push(['PartyB' => $this->partyB]);
+
+        if ($this->isPochi() || filled($this->originatorConversationID)) {
+            $this->payload->push(['OriginatorConversationID' => $this->originatorConversationID ?: Str::uuid()->toString()]);
+        }
+    }
+
+    private function isPochi(): bool
+    {
+        return $this->type === 'BusinessPayToPochi';
     }
 }
