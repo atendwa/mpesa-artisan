@@ -5,8 +5,9 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: cron
-      cronjob: '0 6 */3 * *'
+      interval: weekly
+      day: monday
+      time: '06:00'
       timezone: Africa/Nairobi
     cooldown:
       default-days: 3
@@ -23,12 +24,17 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: cron
-      cronjob: '0 6 */3 * *'
+      interval: weekly
+      day: monday
+      time: '06:00'
       timezone: Africa/Nairobi
     cooldown:
       default-days: 3
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
+      actions-major:
+        patterns: ['*']
+        update-types: [major]
     labels: [dependencies]
