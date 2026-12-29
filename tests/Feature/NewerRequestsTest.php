@@ -61,12 +61,12 @@ it('sends what the newer requests ask for', function (Closure $send, string $end
     'registering to pull transactions' => [
         fn (): Collection => pull_transactions()->register('0722000000'),
         'pulltransactions/v1/register',
-        ['ShortCode' => '600000', 'RequestType' => 'Pull', 'NominatedNumber' => '0722000000', 'CallBackURL' => 'https://example.test/callback'],
+        ['ShortCode' => '600000', 'RequestType' => 'Pull', 'NominatedNumber' => '254722000000', 'CallBackURL' => 'https://example.test/callback'],
     ],
     'pulling transactions' => [
         fn (): Collection => pull_transactions()->shortCode('9')->between(Carbon::parse('2027-01-01 08:30:00'), Carbon::parse('2027-01-02 09:00:00'), 100),
         'pulltransactions/v1/query',
-        ['ShortCode' => '9', 'StartDate' => '2027-01-01 08:30:00', 'EndDate' => '2027-01-02 09:00:00', 'OffSetValue' => '100'],
+        ['ShortCode' => '9', 'StartDate' => '2027-01-01 11:30:00', 'EndDate' => '2027-01-02 12:00:00', 'OffSetValue' => '100'],
     ],
     'opting in to Bill Manager' => [
         fn (): Collection => bill_manager()->optIn('shop@example.test', '0710000000'),
@@ -151,6 +151,8 @@ it('reads the answers of the newer requests', function (array $answer, array $ex
     'name of a business' => [['ResponseCode' => '4000', 'OrganizationName' => 'Shop'], ['organizationName' => 'Shop', 'successfulResponse' => true]],
     'ID that does not match' => [['responseCode' => '4001', 'status' => 'false'], ['status' => 'false', 'successfulResponse' => false]],
     'pull, registered' => [['ResponseStatus' => '1000'], ['responseCode' => '1000', 'successfulResponse' => true]],
+    'pull, as the sandbox spells it' => [['Response Status' => '1001', 'Response Description' => 'x'], ['responseCode' => '1001', 'responseDescription' => 'x']],
+    'QR code of the sandbox' => [['ResponseCode' => '00', 'QRCode' => 'x'], ['successfulResponse' => true]],
     'pull, nothing found' => [['ResponseCode' => '1001', 'Response' => [[]]], ['successfulResponse' => false]],
     'Bill Manager' => [['resmsg' => 'Success', 'rescode' => '200'], ['successfulResponse' => true]],
     'Bill Manager, refused' => [['resmsg' => 'Conflict', 'rescode' => '409'], ['successfulResponse' => false]],

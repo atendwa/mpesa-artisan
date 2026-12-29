@@ -8,7 +8,7 @@ All notable changes to `atendwa/mpesa-artisan` are documented here, in the form 
 
 - `b2c()->pochi()` pays a Pochi la Biashara account, and `b2c()->originatorConversationID()` sends an id of your own.
 - `b2c_top_up()`, `standing_order()` for Ratiba and `bonga()` for Lipa na Bonga.
-- `pull_transactions()` for payments you may have missed, and `bill_manager()` for invoices.
+- `pull_transactions()` for payments you may have missed, with `all()` for every page of a period, and `bill_manager()` for invoices.
 - `mpesa_lookup()`: the name of a business or customer, whether an ID number belongs to a phone number, its last SIM swap and its registration date.
 - A callback about a standing order is read like the others.
 

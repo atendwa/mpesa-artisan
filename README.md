@@ -140,7 +140,8 @@ mpesa_lookup()->simSwap($phone);                       // lastSwapDate
 mpesa_lookup()->registrationDate($phone);              // msisdnRegistrationDate
 
 pull_transactions()->register('0722000000');           // once for each short code
-pull_transactions()->between(now()->subDay(), now(), offset: 0); // payments you may have missed, in response.0
+pull_transactions()->all(now()->subDay(), now());      // every payment, by receipt; throws when a page fails
+pull_transactions()->between(now()->subDay(), now(), offset: 0); // one page of 10, in response.0
 
 bill_manager()->optIn('shop@example.com', '0722000000'); // once for each short code
 bill_manager()->invoice($invoice);                     // or several: invoice($first, $second)
