@@ -16,6 +16,8 @@ All notable changes to `atendwa/mpesa-artisan` are documented here, in the form 
 
 - `successfulResponse` is now there after `b2b_express_checkout()`, and true for a QR code whose response code starts with `AG_`.
 - An endpoint that is missing from your published `config/mpesa.php` keeps its default.
+- When Daraja refuses the kept access token, a new one is fetched and the request is sent once more.
+- A refused token is no longer taken for a success in the lookups of a SIM swap and a registration date, which Daraja answers with status 223.
 
 ## [1.2.0] - 2026-12-27
 
