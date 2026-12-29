@@ -7,11 +7,17 @@ namespace Atendwa\MpesaArtisan\Core;
 use Atendwa\MpesaArtisan\Services\AccountBalance;
 use Atendwa\MpesaArtisan\Services\B2BExpressCheckOut;
 use Atendwa\MpesaArtisan\Services\B2C;
+use Atendwa\MpesaArtisan\Services\B2CTopUp;
+use Atendwa\MpesaArtisan\Services\BillManager;
+use Atendwa\MpesaArtisan\Services\Bonga;
 use Atendwa\MpesaArtisan\Services\BusinessBuyGoods;
 use Atendwa\MpesaArtisan\Services\BusinessPayBill;
 use Atendwa\MpesaArtisan\Services\DynamicQR;
+use Atendwa\MpesaArtisan\Services\Lookup;
+use Atendwa\MpesaArtisan\Services\PullTransactions;
 use Atendwa\MpesaArtisan\Services\RegisterC2BUrls;
 use Atendwa\MpesaArtisan\Services\Reversal;
+use Atendwa\MpesaArtisan\Services\StandingOrder;
 use Atendwa\MpesaArtisan\Services\STK;
 use Atendwa\MpesaArtisan\Services\STKQuery;
 use Atendwa\MpesaArtisan\Services\TaxRemittance;
@@ -77,5 +83,35 @@ class Daraja
     public function taxRemittance(): TaxRemittance
     {
         return tax_remittance();
+    }
+
+    public function b2cTopUp(): B2CTopUp
+    {
+        return b2c_top_up();
+    }
+
+    public function standingOrder(): StandingOrder
+    {
+        return standing_order();
+    }
+
+    public function bonga(): Bonga
+    {
+        return bonga();
+    }
+
+    public function pullTransactions(): PullTransactions
+    {
+        return pull_transactions();
+    }
+
+    public function billManager(): BillManager
+    {
+        return bill_manager();
+    }
+
+    public function lookup(): Lookup
+    {
+        return mpesa_lookup();
     }
 }

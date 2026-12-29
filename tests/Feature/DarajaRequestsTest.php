@@ -259,5 +259,6 @@ it('offers every service on the facade too', function (string $method, callable 
     ['dynamicQr', 'dynamic_qr'], ['stk', 'stk'], ['stkQuery', 'stk_query'], ['registerC2BUrls', 'register_c2b_urls'], ['b2c', 'b2c'],
     ['accountBalance', 'account_balance'], ['reversal', 'reversal'], ['transactionStatus', 'transaction_status'],
     ['b2BExpressCheckout', 'b2b_express_checkout'], ['businessPayBill', 'business_pay_bill'], ['businessBuyGoods', 'business_buy_goods'],
-    ['taxRemittance', 'tax_remittance'],
+    ['taxRemittance', 'tax_remittance'], ['b2cTopUp', 'b2c_top_up'], ['standingOrder', 'standing_order'], ['bonga', 'bonga'],
+    ['pullTransactions', 'pull_transactions'], ['billManager', 'bill_manager'], ['lookup', 'mpesa_lookup'],
 ]);

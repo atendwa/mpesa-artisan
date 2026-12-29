@@ -21,12 +21,16 @@ This is the smallest complete one. Copy it.
 
 Safaricom spells some names wrong, such as `Occassion` and `RecieverIdentifierType`. Keep them so.
 
+A question that is answered at once needs no `post()`. Use the trait [Asks](src/Concerns/Core/Asks.php#Asks), as [Lookup](src/Services/Lookup.php#Lookup) does.
+
+Each family of requests has its own code for "accepted": `0`, `200`, `1000` or `4000`. [ParseResponse](src/Support/ParseResponse.php#ParseResponse) knows them. A new one goes there.
+
 ## Releasing
 
 1. Work goes to `develop` with a pull request. Write what changed at the top of `CHANGELOG.md`, under the new version and its date.
 2. A pull request from `develop` to `main`, merged with a merge commit. `release.yml` makes the tag and the release, and Packagist reads the tag by itself.
 
-An application keeps its own copy of `config/mpesa.php`. A corrected address or a new endpoint in the package does not reach it, so say it in the release notes.
+An application keeps its own copy of `config/mpesa.php`. [The provider](src/MpesaArtisanServiceProvider.php#MpesaArtisanServiceProvider.addMissingEndpoints) adds endpoints that are missing there. A corrected address does not reach it, so say that in the release notes.
 
 ## Where to start
 

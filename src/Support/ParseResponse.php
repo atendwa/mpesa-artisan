@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 
 class ParseResponse
 {
+    private const array ACCEPTED = ['0', '200', '1000', '4000'];
+
     /**
      * @var Collection<array-key, mixed>
      */
@@ -20,7 +22,8 @@ class ParseResponse
      */
     public function index(Collection $response): Collection
     {
-        $this->response = format_response_keys($response);
+        $this->response = flatten_response($response);
+        $this->findCode();
         $this->checkErrors();
 
         $this->checkStatus('responseCode', 'successfulResponse');
@@ -35,6 +38,15 @@ class ParseResponse
         }
 
         return $this->response;
+    }
+
+    private function findCode(): void
+    {
+        $code = $this->response->only(['responseStatus', 'rescode', 'code', 'status'])->first(static fn (mixed $value): bool => is_numeric($value));
+
+        if ($code !== null && ! $this->response->has('responseCode')) {
+            $this->response->put('responseCode', $code);
+        }
     }
 
     private function checkErrors(): void
@@ -78,6 +90,11 @@ class ParseResponse
         string $statusKey
     ): void {
         $this->response->put($key, $code);
-        $this->response->put($statusKey, $code === '0');
+        $this->response->put($statusKey, $code === '0' || ($key === 'responseCode' && $this->isAccepted($code)));
+    }
+
+    private function isAccepted(string $code): bool
+    {
+        return in_array($code, self::ACCEPTED, true) || str_starts_with($code, 'AG_');
     }
 }

@@ -43,6 +43,35 @@ if (! function_exists('format_response_keys')) {
     }
 }
 
+if (! function_exists('flatten_response')) {
+    /**
+     * @param  Collection<covariant array-key, covariant mixed>  $response
+     *
+     * @return Collection<array-key, mixed>
+     */
+    function flatten_response(Collection $response): Collection
+    {
+        $fields = format_response_keys($response);
+        $header = $fields->get('responseHeader') ?? $fields->get('header');
+
+        if (! is_array($header)) {
+            return $fields;
+        }
+
+        $body = format_response_keys(collect((array) ($fields->get('responseBody') ?? $fields->get('body'))));
+        $items = collect((array) $body->pull('responseData'))->mapWithKeys(static function (mixed $item): array {
+            $item = array_change_key_case((array) $item);
+
+            return [force_string($item['name'] ?? null) => $item['value'] ?? null];
+        });
+
+        return $fields->except(['responseHeader', 'header', 'responseBody', 'body'])
+            ->merge(format_response_keys(collect($header)))
+            ->merge($body)
+            ->merge(format_response_keys($items));
+    }
+}
+
 if (! function_exists('force_string')) {
     function force_string(mixed $value, string $default = ''): string
     {

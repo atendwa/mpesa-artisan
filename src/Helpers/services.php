@@ -6,11 +6,17 @@ use Atendwa\MpesaArtisan\Core\Daraja;
 use Atendwa\MpesaArtisan\Services\AccountBalance;
 use Atendwa\MpesaArtisan\Services\B2BExpressCheckOut;
 use Atendwa\MpesaArtisan\Services\B2C;
+use Atendwa\MpesaArtisan\Services\B2CTopUp;
+use Atendwa\MpesaArtisan\Services\BillManager;
+use Atendwa\MpesaArtisan\Services\Bonga;
 use Atendwa\MpesaArtisan\Services\BusinessBuyGoods;
 use Atendwa\MpesaArtisan\Services\BusinessPayBill;
 use Atendwa\MpesaArtisan\Services\DynamicQR;
+use Atendwa\MpesaArtisan\Services\Lookup;
+use Atendwa\MpesaArtisan\Services\PullTransactions;
 use Atendwa\MpesaArtisan\Services\RegisterC2BUrls;
 use Atendwa\MpesaArtisan\Services\Reversal;
+use Atendwa\MpesaArtisan\Services\StandingOrder;
 use Atendwa\MpesaArtisan\Services\STK;
 use Atendwa\MpesaArtisan\Services\STKQuery;
 use Atendwa\MpesaArtisan\Services\TaxRemittance;
@@ -104,5 +110,47 @@ if (! function_exists('tax_remittance')) {
     function tax_remittance(): TaxRemittance
     {
         return new TaxRemittance;
+    }
+}
+
+if (! function_exists('b2c_top_up')) {
+    function b2c_top_up(): B2CTopUp
+    {
+        return new B2CTopUp;
+    }
+}
+
+if (! function_exists('standing_order')) {
+    function standing_order(): StandingOrder
+    {
+        return new StandingOrder;
+    }
+}
+
+if (! function_exists('bonga')) {
+    function bonga(): Bonga
+    {
+        return new Bonga;
+    }
+}
+
+if (! function_exists('pull_transactions')) {
+    function pull_transactions(): PullTransactions
+    {
+        return new PullTransactions;
+    }
+}
+
+if (! function_exists('bill_manager')) {
+    function bill_manager(): BillManager
+    {
+        return new BillManager;
+    }
+}
+
+if (! function_exists('mpesa_lookup')) {
+    function mpesa_lookup(): Lookup
+    {
+        return new Lookup;
     }
 }

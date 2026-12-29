@@ -59,3 +59,29 @@ it('does not keep an empty token', function (): void {
 
     expect(token())->toBe('')->and(token())->toBe('token-1');
 });
+
+it('asks for a new token and tries once more when Daraja refuses the kept one', function (): void {
+    Http::swap(new Factory);
+    Http::fakeSequence()
+        ->push(['access_token' => 'old'])
+        ->push(['errorCode' => '404.001.03', 'errorMessage' => 'Invalid Access Token'], 404)
+        ->push(['access_token' => 'new'])
+        ->push(['responseCode' => '200', 'imsi' => '1']);
+
+    expect(mpesa_lookup()->simSwap('254700000000')->get('imsi'))->toBe('1')
+        ->and(token())->toBe('new');
+    Http::assertSentCount(4);
+});
+
+it('reports a refused token that Daraja answers with status 223', function (): void {
+    Http::swap(new Factory);
+    Http::fake([
+        '*oauth*' => Http::response(['access_token' => 'old']),
+        '*' => Http::response(['desc' => 'Access Token Invalid', 'status' => 'Active'], 223),
+    ]);
+
+    $answer = mpesa_lookup()->simSwap('254700000000');
+
+    expect($answer->get('errorCode'))->toBe('223')->and($answer->get('errorMessage'))->toBe('M-Pesa answered with status 223.');
+    Http::assertSentCount(4);
+});

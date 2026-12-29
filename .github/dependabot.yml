@@ -1,19 +1,40 @@
 version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
-    target-branch: develop
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 1
-    labels: [dependencies]
 
+updates:
   - package-ecosystem: composer
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Africa/Nairobi
     cooldown:
-      default-days: 1
+      default-days: 3
+    groups:
+      composer:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Africa/Nairobi
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]
+      actions-major:
+        patterns: ['*']
+        update-types: [major]
     labels: [dependencies]

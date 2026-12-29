@@ -1,8 +1,6 @@
 name: Quality
 
 on:
-  push:
-    branches: ['develop', 'main']
   pull_request:
 
 concurrency:
@@ -17,8 +15,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
           coverage: none
@@ -41,5 +39,7 @@ jobs:
           --min-style=${{ vars.INSIGHTS_MIN_STYLE || 90 }}
       - name: Sloppy
         run: vendor/bin/sloppy ci --fail-on=high
+      - name: Prepare the package list for PHPStan
+        run: php -d auto_prepend_file=vendor/autoload.php vendor/larastan/larastan/bootstrap.php
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
